@@ -3494,9 +3494,5 @@ WIDE.addEventListener('change', () => {
   }
   if (!$('modal').firstChild) {
     draw();
-    const w = Object.keys(pend)
-      .filter((k) => T[k] && stepsOf(k).includes('icons') && Date.now() - pend[k] < 36e5)
-      .sort((a, b) => pend[b] - pend[a])[0];
-    if (w) sheet(w, 'icons');
   }
 })();
