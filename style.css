@@ -114,30 +114,107 @@ img {
 .pitch {
   display: none;
 }
+/* 실제 폰: 화면을 꽉 채우고 노치와 홈 막대 자리는 기기가 알려주는 값만큼 비운다 */
 .app {
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
   position: relative;
   width: 100%;
-  max-width: 480px;
+  height: 100vh;
   height: 100dvh;
   background: var(--app);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  container-type: size;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+.app main,
+.app .sheet,
+.app .pg {
+  overscroll-behavior: contain;
+}
+#stb,
+#hmi {
+  display: none;
+}
+/* 넓은 화면: iPhone 논리 해상도 393×852를 그대로 그리고, 창이 낮으면 비율을 지켜 통째로 줄인다 */
+@media (min-width: 600px) and (min-height: 480px) {
+  .stage {
+    padding-block: 0 !important;
+  }
+  .app {
+    --st: 54px;
+    --sb: 30px;
+    width: 393px;
+    height: 852px;
+    margin: 11px;
+    border-radius: 55px;
+    box-shadow:
+      0 0 0 11px #1b1c20,
+      0 24px 60px #0003;
+    zoom: var(--z, 1);
+  }
+  #stb {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 54px;
+    padding: 6px 30px 0 44px;
+    z-index: 8;
+    font-size: 17px;
+    font-weight: 650;
+    pointer-events: none;
+  }
+  #stb svg {
+    height: 13px;
+    display: block;
+  }
+  #stb::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 11px;
+    width: 122px;
+    height: 35px;
+    margin-left: -61px;
+    border-radius: 18px;
+    background: #000;
+  }
+  #hmi {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: 136px;
+    height: 5px;
+    margin-left: -68px;
+    border-radius: 3px;
+    background: light-dark(#15161a, #fff);
+    z-index: 8;
+    pointer-events: none;
+  }
+  .app:has(.story) #stb,
+  .app:has(.story) #hmi {
+    color: #22252b;
+  }
+  .app:has(.story) #hmi {
+    background: #22252b;
+  }
 }
 @media (min-width: 900px) {
   .stage {
-    grid-template-columns: minmax(0, 460px) 400px;
+    grid-template-columns: minmax(0, 460px) auto;
     gap: clamp(40px, 8vw, 120px);
     justify-content: center;
     padding: 24px;
   }
   .pitch {
     display: block;
-  }
-  .app {
-    height: min(840px, calc(100dvh - 48px));
-    border-radius: 44px;
-    border: 9px solid #1b1c20;
   }
 }
 .pitch h1 {
@@ -228,7 +305,7 @@ main.list {
   place-items: center;
 }
 .show canvas {
-  width: min(172px, 46%);
+  width: min(172px, 46%, 18.5cqh);
   border-radius: 26px;
   border: 5px solid #1b1c20;
 }
@@ -734,7 +811,7 @@ nav [aria-current] svg {
   gap: 16px;
 }
 .pg h2 {
-  font-size: clamp(34px, 10.5vw, 46px);
+  font-size: clamp(34px, 10.5cqw, 46px);
   line-height: 1.1;
   font-weight: 850;
 }
@@ -746,7 +823,7 @@ nav [aria-current] svg {
   font-size: 17px;
 }
 .pg .big {
-  font-size: clamp(76px, 25vw, 112px);
+  font-size: clamp(76px, 25cqw, 112px);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.05em;
@@ -1455,6 +1532,16 @@ main.dots .hd {
   font-size: 13px;
 }
 
+.pitch .no em {
+  font-style: normal;
+  color: var(--ink);
+  background: light-dark(#ffffffb8, #ffffff1f);
+  border-radius: 14px;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 650;
+  margin-left: 12px;
+}
 .pitch .no {
   font-weight: 700;
   color: var(--deep);
@@ -1540,34 +1627,40 @@ main.dots .hd {
   list-style: none;
   padding: 0;
   margin: 26px 0 0;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  display: flex;
+  gap: 14px;
 }
 #scn button {
   width: 100%;
   min-height: 44px;
   text-align: left;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--mut);
   white-space: nowrap;
 }
+#scn li {
+  min-width: 74px;
+}
+#scn button > span {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
 #scn i {
-  display: block;
+  flex: 1;
   height: 5px;
   border-radius: 3px;
   background: light-dark(#22252b, #fff);
   opacity: 0.16;
-  margin-bottom: 7px;
 }
-#scn .ok i {
+#scn i.ok {
   opacity: 0.55;
 }
 #scn [aria-current] {
   color: var(--ink);
   font-weight: 750;
 }
-#scn [aria-current] i {
+#scn i.on {
   background: var(--coral);
   opacity: 1;
 }
@@ -1671,6 +1764,56 @@ main.dots .hd {
       opacity: 0;
     }
   }
+}
+main {
+  padding-top: var(--st);
+}
+.season {
+  height: calc(250px + var(--st));
+}
+.tabs {
+  top: 0;
+}
+.app:not(:has(.ad, .story, #layer.on)) #stb.sc {
+  background: var(--app);
+}
+@container (max-height:700px) {
+  .pg:last-child canvas {
+    max-height: 15cqh;
+  }
+  .pg:last-child .btn {
+    min-height: 46px;
+    padding-block: 8px;
+  }
+  .pg:last-child {
+    gap: 9px;
+  }
+}
+.cta {
+  padding-bottom: max(18px, calc(var(--sb) + 6px));
+}
+nav {
+  bottom: max(14px, calc(var(--sb) - 2px)) !important;
+}
+main {
+  padding-bottom: calc(112px + var(--sb)) !important;
+}
+.sheet {
+  padding-bottom: calc(20px + var(--sb)) !important;
+  max-height: calc(100% - var(--st) - 12px) !important;
+}
+.prog {
+  top: calc(12px + var(--st));
+}
+.sx {
+  top: calc(24px + var(--st));
+}
+.pg {
+  padding-top: calc(78px + var(--st));
+  padding-bottom: calc(112px + var(--sb));
+}
+.ar {
+  bottom: calc(20px + var(--sb));
 }
 .demo {
   font-size: 12px;
@@ -1930,6 +2073,172 @@ main.dots .hd {
 .nw i {
   background: var(--coral);
 }
+.ev {
+  height: 100%;
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ev .rq {
+  padding: 20px;
+}
+.ths.four .tm canvas {
+  object-position: top;
+}
+.touring .gv::-webkit-media-controls {
+  display: none !important;
+}
+.pg:last-child {
+  gap: 12px;
+  padding-top: calc(72px + var(--st));
+  padding-bottom: calc(84px + var(--sb));
+}
+.pg:last-child h2 {
+  font-size: clamp(26px, 8.2cqw, 34px);
+}
+.pg:last-child canvas {
+  width: auto !important;
+  max-height: 27cqh;
+  border-radius: 20px;
+}
+.ev .demo {
+  color: var(--mut);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+.ev h3 {
+  font-size: 21px;
+  margin-top: 14px;
+}
+.num {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 750;
+  font-size: 22px;
+}
+.num b {
+  font-size: 84px;
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--deep);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 5px;
+}
+.grid i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: light-dark(#dfe0e6, #3a3d46);
+}
+.grid i.on {
+  background: var(--coral);
+}
+.rq {
+  background: var(--soft);
+  border-radius: 22px;
+  padding: 16px 18px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rq.on {
+  opacity: 1;
+  transform: none;
+}
+.rq small {
+  display: block;
+  color: var(--mut);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.rq strong {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.src {
+  font-size: 13px;
+  color: var(--mut);
+  margin-top: auto !important;
+  padding-bottom: 40px;
+}
+.ppl {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.ppl i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+  color: light-dark(#c9ccd4, #4b4f5a);
+  transition: 0.3s;
+}
+.ppl i.on {
+  background: var(--tint);
+  color: var(--coral);
+}
+.ppl svg {
+  width: 58%;
+}
+.ths.four {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  text-align: center;
+  font-weight: 650;
+  font-size: 15px;
+}
+.ths.four .tm {
+  display: block;
+  aspect-ratio: 9/10.5;
+  border-radius: 22px;
+  margin-bottom: 6px;
+}
+#layer > * {
+  padding-top: calc(var(--st) + 8px);
+}
+#layer .hm {
+  padding: 0;
+}
+#layer.on ~ #hmi {
+  z-index: 31;
+}
+.app:has(#layer.on) #stb,
+.app:has(#layer.on) #hmi {
+  z-index: 32;
+}
+.app:has(#layer .os) #stb {
+  color: #111;
+}
+.app:has(#layer .hm) #stb {
+  visibility: hidden;
+}
+.app:has(.mad.on) #stb,
+.app:has(.mad.on) #hmi,
+.app:has(.ad) #stb,
+.app:has(.ad) #hmi {
+  color: #fff;
+  z-index: 32;
+}
+.app:has(.mad.on) #hmi,
+.app:has(.ad) #hmi {
+  background: #fff;
+}
+#mini {
+  bottom: 44px !important;
+}
+#mini.up {
+  top: calc(var(--st) + 60px) !important;
+  bottom: auto !important;
+}
 .os button,
 .or button,
 #play,
@@ -1944,7 +2253,7 @@ main.dots .hd {
 }
 @media (min-width: 1300px) {
   .stage {
-    grid-template-columns: minmax(0, 540px) 400px;
+    grid-template-columns: minmax(0, 540px) auto;
   }
   .pitch h1 {
     font-size: 62px;
@@ -1973,7 +2282,7 @@ main.dots .hd {
 }
 @media (min-width: 900px) {
   .solo .stage {
-    grid-template-columns: 400px;
+    grid-template-columns: auto;
   }
   .solo .pitch {
     display: none;

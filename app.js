@@ -2393,7 +2393,7 @@ function story() {
  <section class="pg" style="background:#f2807b"><b id="s0" style="display:contents"></b><h2>나의 폰꾸 결산</h2><p>올해 포토위젯에서 받은 테마와 위젯을 모았어요.</p>${useSample ? '<p style="font-size:14px">예시 사용자의 기록에, 이 기기에서 받은 테마가 더해져요.</p>' : ''}</section>
  <section class="pg" style="background:#ffdc4a"><p>올해 내 폰에 담은 테마</p><h2 class="big">${I.ks.length}개</h2><div class="bars">${I.parts.map(([p, n]) => `<div><span>${PN[p]}</span><i style="width:${(n / I.parts[0][1]) * 100}%"></i><b>${n}</b></div>`).join('')}</div><p><strong>가장 많이 받은 건 ${PN[I.parts[0][0]]}. 위젯은 모두 ${I.widgets}개예요.</strong></p><p>가장 자주 만난 작가는 <strong>${esc(BY[I.fav])}</strong>예요.</p></section>
  <section class="pg" style="background:#d6f0cf"><h2>12개월 중 ${busy}번,<br>새로 갈아입었어요</h2><div class="yr">${I.months.map((m, i) => `<div><b data-m="${m.at(-1) || ''}"></b><span>${i + 1}월</span></div>`).join('')}</div></section>
- <section class="pg" style="background:#ffc9d3"><p>그래서 나는</p><h2 style="font-size:clamp(40px,12vw,54px)">${I.type[0]}</h2><p>${I.type[1]}</p><b id="s2" style="display:contents"></b><p><strong>받은 테마 ${I.ks.length}개 중 ${tagged.length}개가 '${I.top}' 분위기였어요.</strong></p></section>
+ <section class="pg" style="background:#ffc9d3"><p>그래서 나는</p><h2 style="font-size:clamp(40px,12cqw,54px)">${I.type[0]}</h2><p>${I.type[1]}</p><b id="s2" style="display:contents"></b><p><strong>받은 테마 ${I.ks.length}개 중 ${tagged.length}개가 '${I.top}' 분위기였어요.</strong></p></section>
  <section class="pg" style="background:linear-gradient(140deg,#ffd9df,#ffefab 55%,#c9f3ca)">${r ? `<p>${why(r)}</p><h2 style="font-size:34px">다음 테마는<br>${esc(mt.n)} 어때요?</h2><div style="display:grid;place-items:center"><div id="s5" class="phone" style="width:41%"></div></div><button class="btn" data-go="theme-${r}">광고 1번으로 전부 받기</button>` : '<h2>모든 테마를 모았어요</h2>'}${nw ? `<button class="btn alt" data-go="theme-${nw}">올해 안 입어 본 '${nt}' 분위기 보기</button>` : ''}<button class="btn alt" data-go="theme-mine">내 기록으로 만든 '나의 2026' 테마</button><div class="duo2"><button class="btn alt" id="sv">결산 카드 저장</button><button class="btn alt" id="ask">친구에게 묻기</button></div><p class="msg" id="sm2" role="status"></p></section></div>
  <div class="ar"><button class="round" id="pr" aria-label="이전 장">${BACK}</button><button class="round" id="nx" aria-label="다음 장">${SVG('M9 5l7 7-7 7')}</button></div>`;
   mount('#s0', cv(1080, 1130, 0.7, year));
@@ -2674,7 +2674,6 @@ function pipOff() {
   pv.pause();
 }
 /* 적용: 지금 할 일을 한 단계씩만 보여준다. 아이콘은 파일을 연 것과 설치를 마친 것을 구분한다. */
-const LIMIT = 8 * 6e4;
 let pend = store.get('pend', {});
 const HOW = [
   '팝업에서 [허용]을 눌러요.',
@@ -2710,8 +2709,7 @@ function sheet(k, pick) {
   const nx = st.find((s) => !d.has(s)),
     at = pick || nx;
   const wait = at === 'icons' && pend[k] && !d.has('icons'),
-    fin = !at,
-    over = wait && Date.now() - pend[k] > LIMIT;
+    fin = !at;
   const first = !Object.values(done).some((a) => a.includes('icons')),
     pipOK =
       store.mem ||
@@ -2729,8 +2727,8 @@ function sheet(k, pick) {
   const body = fin
     ? `<p>홈 화면을 확인해 보세요. 이 테마는 언제든 광고 없이 다시 받을 수 있어요.</p><label class="sea"><input type="checkbox" id="sea" ${store.get('sea', false) ? 'checked' : ''}><span><strong>계절이 바뀌면 새 테마 알림 받기</strong><small>시연용이라 실제 알림은 가지 않아요.</small></span></label>${rc ? `<button class="btn" data-next="${rc}">다음 테마 보기: ${esc(T[rc].n)}</button>` : ''}`
     : wait
-      ? `<p>${over ? '8분이 지나 설치 파일이 지워졌을 수 있어요. 광고 없이 다시 열 수 있어요.' : '설정에서 [설치]까지 마쳐 주세요. 막히면 돌아와서 영상 아래 번호를 눌러 보세요.'}</p>${guide}${over ? '' : '<p class="left">남은 시간 <b id="lt" role="timer"></b></p>'}<button class="btn" data-s="${over ? 'icons' : 'icok'}">${over ? '설치 파일 다시 열기 (광고 없음)' : '홈 화면에 아이콘이 생겼어요'}</button>${over ? '<button class="btn alt" data-s="icok">이미 설치했어요</button>' : '<button class="btn alt" data-s="icons">다시 열기 (광고 없음)</button>'}${help}`
-      : `<p>${TX[at][2]}</p>${at === 'icons' ? guide + '<p class="sm mut">아이폰 Safari에서 열어 주세요. 8분 안에 설치하지 않으면 파일이 사라져요. 화면 문구는 iOS 버전에 따라 조금 다를 수 있어요.</p>' : ''}<button class="btn" data-s="${at}">${TX[at][1]}</button>${at === 'icons' ? help : ''}`;
+      ? `<p>설정에서 [설치]까지 마쳐 주세요. 막히면 돌아와서 영상 아래 번호를 눌러 보세요.</p>${guide}<button class="btn" data-s="icok">홈 화면에 아이콘이 생겼어요</button><button class="btn alt" data-s="icons">다시 열기 (광고 없음)</button>${help}`
+      : `<p>${TX[at][2]}</p>${at === 'icons' ? guide + '<p class="sm mut">아이폰 Safari에서 열어 주세요. 화면 문구는 iOS 버전에 따라 조금 다를 수 있어요.</p>' : ''}<button class="btn" data-s="${at}">${TX[at][1]}</button>${at === 'icons' ? help : ''}`;
   open_(
     `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.n)} 적용하기"><p class="mut sm">${esc(t.n)}</p><h2>${fin ? '적용을 마쳤어요' : `${st.indexOf(at) + 1}. ${TX[at][0]}`}</h2><div class="wz" style="grid-template-columns:repeat(${st.length},1fr)">${st.map((s) => `<button data-p="${s}" class="${d.has(s) ? 'ok' : ''}" ${s === at ? 'aria-current="step"' : ''} aria-label="${TX[s][0]}${d.has(s) ? ', 완료' : ''}"><i></i><span>${d.has(s) ? '✓ ' : ''}${TX[s][0]}</span></button>`).join('')}</div><div class="now">${body}</div><p class="msg" id="sm" role="status"></p><button class="go2" id="all">파일로 한꺼번에 받기 (.zip)</button><button class="btn alt" id="x">닫기</button></div></div>`,
   );
@@ -2748,21 +2746,6 @@ function sheet(k, pick) {
       store.set('pend', pend);
     };
   clearInterval(timer);
-  if (wait && !over) {
-    const tk = () => {
-      const r = LIMIT - (Date.now() - pend[k]);
-      if (!$('lt')) return clearInterval(timer);
-      if (r <= 0) {
-        clearInterval(timer);
-        sheet(k, 'icons');
-        return;
-      }
-      $('lt').textContent =
-        `${Math.floor(r / 6e4)}분 ${String(Math.floor((r % 6e4) / 1e3)).padStart(2, '0')}초`;
-    };
-    tk();
-    timer = setInterval(tk, 1000);
-  }
   let ready;
   const imgs = () => (ready ??= images(k));
   if (at === 'img') imgs();
@@ -2909,6 +2892,9 @@ $('app').addEventListener('click', (e) => {
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('modal').firstChild) close();
 });
+$('main').addEventListener('scroll', () => $('stb').classList.toggle('sc', $('main').scrollTop > 6), {
+  passive: true,
+});
 addEventListener('hashchange', () => {
   const h = location.hash.slice(1) || 'home';
   if (!goingBack) trail.push(h);
@@ -2922,9 +2908,18 @@ addEventListener('hashchange', () => {
 
 /* 시연: 왼쪽 글과 오른쪽 화면을 같은 순서로 움직인다. 기록은 메모리에만 두고, 끝내면 원래 기록으로 돌아온다. */
 const SLOW = +(new URLSearchParams(location.search).get('slow') || 1),
-  WIDE = matchMedia('(min-width:900px)'),
+  WIDE = matchMedia('(min-width:900px) and (min-height:480px)'),
   CALM = matchMedia('(prefers-reduced-motion:reduce)');
 if (new URLSearchParams(location.search).has('rec')) document.body.classList.add('rec');
+/* 폰 몸체(393×852와 테두리)가 창보다 크면 줄인다 */
+let Z = 1;
+const fit = () => {
+  const f = innerWidth >= 600 && innerHeight >= 480;
+  Z = f ? Math.min(1, (innerHeight - 28) / 874) : 1;
+  $('app').style.setProperty('--z', Z);
+};
+fit();
+addEventListener('resize', fit);
 const TOUR = () => WIDE.matches && !location.hash;
 const K = 'ribbon',
   ALLP = () => PARTS(T[K]).map((p) => p[0]);
@@ -3003,19 +2998,19 @@ async function press(sel, id, { act = true, rest = 350, at = 0.74 } = {}) {
   if (box) {
     const r = e.getBoundingClientRect(),
       q = box.getBoundingClientRect(),
-      low = box.id === 'main' ? ($('cta').firstChild ? 130 : 90) : 12;
+      low = (box.id === 'main' ? ($('cta').firstChild ? 150 : 110) : 30) * Z;
     let dy = 0;
     if (r.bottom > q.bottom - low) dy = r.bottom - q.bottom + low;
-    else if (r.top < q.top + 60) dy = r.top - q.top - 60;
+    else if (r.top < q.top + 110 * Z) dy = r.top - q.top - 110 * Z;
     if (Math.abs(dy) > 2) {
-      await glide(box, dy, id);
+      await glide(box, dy / Z, id);
     }
   }
   const a = $('app'),
     o = a.getBoundingClientRect(),
     r = e.getBoundingClientRect(),
     h = hand();
-  h.style.transform = `translate(${r.left - o.left - a.clientLeft + r.width * at}px,${r.top - o.top - a.clientTop + r.height * 0.62}px)`;
+  h.style.transform = `translate(${(r.left - o.left + r.width * at) / Z}px,${(r.top - o.top + r.height * 0.62) / Z}px)`;
   h.classList.add('on');
   await nap(560, id);
   h.classList.add('dn');
@@ -3079,21 +3074,10 @@ const setUI = (i, t) => {
     `<div class="os">${tag}<h3>설치 완료<button class="tr" data-h>완료</button></h3><div class="card2"><i></i><b>${esc(T[K].n)} 아이콘팩</b></div>${row(64)}</div>`,
   ][i];
 };
+const GR = ['겪은 불편', '찾은 근거', '제안한 기능', '광고 수익'];
 const SC = [
   {
-    n: '시작',
-    h: '테마 하나에<br>광고도 한 번',
-    p: '광고는 그대로 두고, 광고가 나오는 단위를 구성품에서 테마로 바꿨어요.',
-    async go(id) {
-      base('home');
-      await nap(1700, id);
-      await press(`[data-go="theme-${K}"]`, id, { rest: 900 });
-      await glide($('main'), 330, id);
-      await nap(500, id);
-    },
-  },
-  {
-    n: '겪은 불편',
+    g: 0,
     h: '테마 하나에<br>광고 여섯 번',
     p: '배경화면, 위젯 3개, 아이콘까지 따로 받아야 했어요. 아이콘은 설치할 때 광고가 한 번 더 나왔어요.',
     x: () => cells(0, 6),
@@ -3119,18 +3103,107 @@ const SC = [
         b.textContent = i === 4 ? '설치' : i === 5 ? '설치됨' : '받음';
         b.classList.toggle('okb', i !== 4);
       }
-      await nap(1300, id);
+      await nap(900, id);
     },
   },
   {
-    n: '한 번에 받기',
+    g: 1,
+    h: '저만 겪은<br>불편이 아니었어요',
+    p: '한국 앱스토어 리뷰 400개를 읽어 보니 76개가 광고를 불편해했어요. 광고 한 번에 테마를 모두 저장하게 해 달라는 리뷰도 있었어요.',
+    async go(id) {
+      base('home');
+      layer(
+        `<div class="ev"><p class="demo">한국 앱스토어 리뷰 400개</p><p class="num"><b id="nn">0</b><span>개가 광고 불만</span></p><div class="grid">${'<i></i>'.repeat(400)}</div><div class="rq"><small>★★★★★ 2026년 1월</small><strong>광고 한 번 보면 테마가 전부 저장되게 해 주세요</strong></div><p class="src">2026.1.15~12.21 공개 리뷰를 직접 읽고 분류했고, 리뷰 문장은 줄여 적었어요. 3점 이하 106개에서는 유료화 불만이 41개, 광고 불만이 27개였어요.</p></div>`,
+      );
+      await nap(500, id);
+      const d = $('layer').querySelectorAll('.grid i');
+      for (let i = 0; i < 76; i += 4) {
+        for (let j = i; j < i + 4; j++) d[j].className = 'on';
+        $('nn').textContent = i + 4;
+        await nap(45, id);
+      }
+      await nap(500, id);
+      $('layer').querySelector('.rq').classList.add('on');
+      await nap(2700, id);
+    },
+  },
+  {
+    g: 1,
+    h: '받은 뒤에도<br>설치에서 막혔어요',
+    p: '아이콘 프로필을 설치하다 막혔다는 리뷰가 3개 있었어요. 저도 설정 앱에서 같은 어려움을 겪었어요.',
+    async go(id) {
+      base('home');
+      layer(
+        `<div class="ev"><p class="demo">한국 앱스토어 리뷰 400개</p><p class="num"><b>3</b><span>개가 설치에서 막힘</span></p>${[
+          ['★★★ 2026년 11월', '열 번을 시도해도 설치가 안 돼서 광고만 열 번 봤어요'],
+          ['★★★★★ 2026년 11월', '‘프로필이 다운로드됨’이 보이지 않아요'],
+          ['★★★★★ 2026년 4월', '설정에서 한참 찾다가 나중에야 방법을 알았어요'],
+        ]
+          .map((a) => `<div class="rq"><small>${a[0]}</small><strong>${a[1]}</strong></div>`)
+          .join('')}<p class="src">리뷰 문장은 줄여 적었어요.</p></div>`,
+      );
+      await nap(500, id);
+      for (const e of $('layer').querySelectorAll('.rq')) {
+        e.classList.add('on');
+        await nap(620, id);
+      }
+      await nap(1900, id);
+    },
+  },
+  {
+    g: 1,
+    h: '친구 따라 오고,<br>시즌마다 바꿔요',
+    p: '친구와 권하고 권유받은 리뷰가 6개, 시즌에 맞춰 꾸민다는 리뷰가 1개 있었어요. 컴투스 직원 인터뷰에서도 2명이 계절마다 바꿨어요.',
+    async go(id) {
+      base('home');
+      const S = [
+        ['봄', 'tulip'],
+        ['여름', 'sea'],
+        ['가을', 'haze'],
+        ['겨울', 'heart'],
+      ];
+      layer(
+        `<div class="ev"><p class="demo">다시 올 이유를 찾은 단서</p><h3>친구 소개 리뷰 6개</h3><div class="ppl">${'<i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21a8.500 8.500 0 0 1 17 0Z"/></svg></i>'.repeat(6)}</div><h3>계절마다 바꾸는 화면</h3><div class="ths four">${S.map(([n, k]) => `<span><span class="tm" data-k="${k}"></span>${n}</span>`).join('')}</div><p class="src">시즌 리뷰 1개와 컴투스 직원 인터뷰 2명이에요. 수가 적어서 증거보다 단서로 봤어요. 화면 그림은 예시예요.</p></div>`.replaceAll(
+          '.500',
+          '.5',
+        ),
+      );
+      $('layer')
+        .querySelectorAll('.tm')
+        .forEach((e) => e.append(cv(W, H, 0.2, (c) => home(c, T[e.dataset.k]))));
+      await nap(400, id);
+      for (const e of $('layer').querySelectorAll('.ppl i')) {
+        e.className = 'on';
+        await nap(130, id);
+      }
+      await nap(300, id);
+      for (const e of $('layer').querySelectorAll('.tm')) {
+        e.classList.add('on');
+        await nap(330, id);
+      }
+      await nap(1500, id);
+    },
+  },
+  {
+    g: 2,
+    h: '테마 하나에<br>광고도 한 번',
+    p: '광고는 그대로 두고, 광고가 나오는 단위를 구성품에서 테마로 바꿨어요.',
+    async go(id) {
+      base('home');
+      await nap(1100, id);
+      await press(`[data-go="theme-${K}"]`, id, { rest: 1300 });
+    },
+  },
+  {
+    g: 2,
+    s: '근거: 광고 불만 리뷰 76개',
     h: '이제<br>한 번이면 돼요',
     p: '필요한 구성품을 고르고 광고 한 번으로 전부 받아요. 다시 받을 때는 광고가 없어요.',
     x: () => cells(6, 6) + cells(0, 1, 1),
     async go(id) {
       base('theme-' + K);
       $('main').scrollTop = 330;
-      await nap(1300, id);
+      await nap(1000, id);
       await press('#get', id, { rest: 150 });
       hand().classList.remove('on');
       $('say').querySelector('.xx').innerHTML = cells(6, 6) + cells(1, 1, 1);
@@ -3140,7 +3213,8 @@ const SC = [
     },
   },
   {
-    n: '쉬운 설치',
+    g: 2,
+    s: '근거: 설치에서 막힌 리뷰 3개',
     h: '설정 앱에서도<br>안내가 따라와요',
     p: '지금은 설정으로 넘어가는 순간 안내가 사라져요. 20초 영상을 작은 창으로 띄우면 보면서 설치할 수 있어요.',
     b: ['영상을 작은 창으로 띄우기', '설정 앱에서 보면서 누르기', '아이콘 12개 한 번에 추가'],
@@ -3149,14 +3223,14 @@ const SC = [
       $('main').scrollTop = 330;
       sheet(K, 'icons');
       beat(0);
-      await nap(1300, id);
+      await nap(900, id);
       await press('[data-pip]', id, { rest: 900 });
       await press('.now [data-s=icons]', id, { act: false, rest: 100 });
       beat(1);
       for (let i = 0; i < 6; i++) {
         layer(setUI(i));
         pipShow(i);
-        await nap(i ? 380 : 650, id);
+        await nap(i ? 270 : 520, id);
         await press('#layer [data-h]', id, { act: false, rest: 130 });
       }
       beat(2);
@@ -3164,28 +3238,30 @@ const SC = [
       hand().className = '';
       layer('<div class="hm"></div>');
       $('layer').firstChild.append(cv(W, H, 0.62, (c) => home(c, T[K])));
-      await nap(2100, id);
+      await nap(1700, id);
     },
   },
   {
-    n: '작은 창작자',
+    g: 2,
+    s: '가설: 친구 소개 리뷰 6개에서 출발',
     h: '막 시작한 창작자의<br>첫 배포 공간',
     p: '창작자는 전용 페이지에서 팬을 모으고, 팬은 링크를 눌러 테마를 바로 받아요.',
     b: ['창작자의 게시물', '전용 페이지로 이동', '팔로우하고 전부 받기'],
     async go(id) {
       base('post-2');
       beat(0);
-      await nap(1500, id);
+      await nap(1200, id);
       await press('[data-via]', id, { rest: 200 });
       beat(1);
-      await nap(1500, id);
+      await nap(1200, id);
       beat(2);
       await press('.maker [data-fol]', id, { rest: 900 });
       await press('#cta .btn', id, { act: false, rest: 900 });
     },
   },
   {
-    n: '다시 방문',
+    g: 2,
+    s: '근거: 시즌 리뷰 1개, 직원 인터뷰 2명',
     h: '계절이 바뀌면<br>다시 만나요',
     p: '계절에 맞춰 테마를 바꾸는 사용자가 있어요. 그때를 알리고, 연말결산에서는 안 써 본 분위기까지 권해요.',
     b: ['계절 알림 받기', '연말결산 돌아보기', '안 써 본 분위기 만나기'],
@@ -3193,22 +3269,22 @@ const SC = [
       base('theme-' + K, { log: have(), done: { [K]: ['img', 'icons', 'wall', 'widget'] } });
       sheet(K);
       beat(0);
-      await nap(1000, id);
+      await nap(700, id);
       await press('#sea', id, { rest: 800 });
       base('recap', { log: have() });
       beat(1);
-      await nap(900, id);
+      await nap(700, id);
       for (let i = 0; i < 4; i++) {
         if (i === 3) beat(2);
-        await press('#nx', id, { rest: i === 3 ? 900 : 620 });
+        await press('#nx', id, { rest: i === 3 ? 600 : 380 });
       }
       await press('#st .pg:last-child [data-go^="theme-"]:not([data-go="theme-mine"]).alt', id, {
-        rest: 1500,
+        rest: 1100,
       });
     },
   },
   {
-    n: '광고 수익',
+    g: 3,
     h: '두 번째 테마부터<br>수익이 돌아와요',
     p: '하나만 받고 떠나면 광고 수익은 절반이에요. 두 개를 받으면 지금과 같아지고, 세 개부터 더 많아져요.',
     async go(id) {
@@ -3229,14 +3305,14 @@ const SC = [
         n.querySelector('i').style.width = (V[i] / 399) * 100 + '%';
         n.querySelector('b').textContent = V[i] + ',000원';
       };
-      await nap(2100, id);
+      await nap(1700, id);
       await press('#layer .btn', id, { act: false, rest: 0 });
       set(1);
-      await nap(1900, id);
+      await nap(1500, id);
       await press('#layer .btn', id, { act: false, rest: 0 });
       set(2);
       hand().className = '';
-      await nap(2600, id);
+      await nap(2000, id);
     },
   },
 ];
@@ -3244,10 +3320,12 @@ function say(i) {
   const s = SC[i];
   now_ = i;
   $('say').innerHTML =
-    `<p class="no">${i + 1} / ${SC.length}</p><h1>${s.h}</h1><p class="ld">${s.p}</p>${s.x ? `<div class="xx">${s.x()}</div>` : ''}${s.b ? `<ul class="beats">${s.b.map((b) => `<li><i></i>${b}</li>`).join('')}</ul>` : ''}`;
-  document.querySelectorAll('#scn button').forEach((b, j) => {
-    j === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
-    b.parentNode.className = j < i ? 'ok' : '';
+    `<p class="no"><span>${s.g + 1}. ${GR[s.g]}</span>${s.s ? `<em>${s.s}</em>` : ''}</p><h1>${s.h}</h1><p class="ld">${s.p}</p>${s.x ? `<div class="xx">${s.x()}</div>` : ''}${s.b ? `<ul class="beats">${s.b.map((b) => `<li><i></i>${b}</li>`).join('')}</ul>` : ''}`;
+  document.querySelectorAll('#scn button').forEach((b, g) => {
+    g === s.g ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
+    b.querySelectorAll('i').forEach(
+      (e) => (e.className = +e.dataset.n < i ? 'ok' : +e.dataset.n === i ? 'on' : ''),
+    );
   });
 }
 function ctl() {
@@ -3312,7 +3390,10 @@ function tourOff() {
   ctl();
   $('main').focus({ preventScroll: true });
 }
-$('scn').innerHTML = SC.map((s, i) => `<li><button data-i="${i}"><i></i>${s.n}</button></li>`).join('');
+$('scn').innerHTML = GR.map((n, g) => {
+  const m = SC.map((s, i) => (s.g === g ? i : -1)).filter((i) => i >= 0);
+  return `<li style="flex:${m.length}"><button data-i="${m[0]}"><span>${m.map((i) => `<i data-n="${i}"></i>`).join('')}</span>${n}</button></li>`;
+}).join('');
 say(0);
 ctl();
 $('scn').onclick = (e) => {
