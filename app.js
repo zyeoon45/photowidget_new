@@ -2370,6 +2370,14 @@ function more(k) {
   };
 }
 function story() {
+  const nt =
+      [...new Set(all().flatMap((k) => T[k].tag))].find(
+        (g) => !I.fq[g] && recs().some((k) => T[k].tag.includes(g)),
+      ) || [...new Set(recs().flatMap((k) => T[k].tag))].sort((a, b) => (I.fq[a] || 0) - (I.fq[b] || 0))[0],
+    nw = recs()
+      .slice()
+      .reverse()
+      .find((k) => T[k].tag.includes(nt));
   const r = recs()[0],
     mt = T[r],
     tagged = I.ks.filter((k) => T[k].tag.includes(I.top)),
@@ -2380,7 +2388,7 @@ function story() {
  <section class="pg" style="background:#ffdc4a"><p>올해 내 폰에 담은 테마</p><h2 class="big">${I.ks.length}개</h2><div class="bars">${I.parts.map(([p, n]) => `<div><span>${PN[p]}</span><i style="width:${(n / I.parts[0][1]) * 100}%"></i><b>${n}</b></div>`).join('')}</div><p><strong>가장 많이 받은 건 ${PN[I.parts[0][0]]}. 위젯은 모두 ${I.widgets}개예요.</strong></p><p>가장 자주 만난 작가는 <strong>${esc(BY[I.fav])}</strong>예요.</p></section>
  <section class="pg" style="background:#d6f0cf"><h2>12개월 중 ${busy}번,<br>새로 갈아입었어요</h2><div class="yr">${I.months.map((m, i) => `<div><b data-m="${m.at(-1) || ''}"></b><span>${i + 1}월</span></div>`).join('')}</div></section>
  <section class="pg" style="background:#ffc9d3"><p>그래서 나는</p><h2 style="font-size:clamp(40px,12vw,54px)">${I.type[0]}</h2><p>${I.type[1]}</p><b id="s2" style="display:contents"></b><p><strong>받은 테마 ${I.ks.length}개 중 ${tagged.length}개가 '${I.top}' 분위기였어요.</strong></p></section>
- <section class="pg" style="background:linear-gradient(140deg,#ffd9df,#ffefab 55%,#c9f3ca)">${r ? `<p>${why(r)}</p><h2 style="font-size:34px">다음 테마는<br>${esc(mt.n)} 어때요?</h2><div style="display:grid;place-items:center"><div id="s5" class="phone" style="width:41%"></div></div><button class="btn" data-go="theme-${r}">광고 1번으로 전부 받기</button>` : '<h2>모든 테마를 모았어요</h2>'}<button class="btn alt" data-go="theme-mine">내 기록으로 만든 '나의 2026' 테마</button><div class="duo2"><button class="btn alt" id="sv">결산 카드 저장</button><button class="btn alt" id="ask">친구에게 묻기</button></div><p class="msg" id="sm2" role="status"></p></section></div>
+ <section class="pg" style="background:linear-gradient(140deg,#ffd9df,#ffefab 55%,#c9f3ca)">${r ? `<p>${why(r)}</p><h2 style="font-size:34px">다음 테마는<br>${esc(mt.n)} 어때요?</h2><div style="display:grid;place-items:center"><div id="s5" class="phone" style="width:41%"></div></div><button class="btn" data-go="theme-${r}">광고 1번으로 전부 받기</button>` : '<h2>모든 테마를 모았어요</h2>'}${nw ? `<button class="btn alt" data-go="theme-${nw}">올해 안 입어 본 '${nt}' 분위기 보기</button>` : ''}<button class="btn alt" data-go="theme-mine">내 기록으로 만든 '나의 2026' 테마</button><div class="duo2"><button class="btn alt" id="sv">결산 카드 저장</button><button class="btn alt" id="ask">친구에게 묻기</button></div><p class="msg" id="sm2" role="status"></p></section></div>
  <div class="ar"><button class="round" id="pr" aria-label="이전 장">${BACK}</button><button class="round" id="nx" aria-label="다음 장">${SVG('M9 5l7 7-7 7')}</button></div>`;
   mount('#s0', cv(1080, 1130, 0.7, year));
   document.querySelectorAll('[data-m]').forEach((e) => {
@@ -2497,6 +2505,7 @@ const open_ = (h) => {
   $('modal').querySelector('button')?.focus();
 };
 function ad(k) {
+  preGuide();
   open_(
     `<div class="veil ad" role="dialog" aria-modal="true" aria-label="광고"><div><p class="sm">광고 자리 (시연용 5초)</p><h2 style="font-size:28px">이 광고 한 번으로<br>고른 구성을 모두 받아요</h2><div class="bar"><i id="bar"></i></div><p id="left" role="timer">5초 남음</p><button id="quit">그만 보기</button></div></div>`,
   );
@@ -2602,28 +2611,114 @@ async function zip(k) {
   }
   return z.generateAsync({ type: 'blob' });
 }
-function sheet(k) {
+/* 설치 영상 작은 창: 화면이 다시 그려져도 끊기지 않게 영상 하나를 따로 둔다. */
+let GUIDE = 'install-guide.mp4',
+  asked = false,
+  pv;
+/* 광고가 나오는 동안 영상을 미리 받아 둔다. 실패하면 원래 주소로 재생한다. */
+const preGuide = () => {
+  if (asked || GUIDE.startsWith('blob:')) return;
+  asked = true;
+  fetch(GUIDE)
+    .then((r) => (r.ok ? r.blob() : Promise.reject()))
+    .then((b) => {
+      GUIDE = URL.createObjectURL(new Blob([b], { type: 'video/mp4' }));
+    })
+    .catch(() => {
+      asked = false;
+    });
+};
+const pipOn = () =>
+  !!pv && (document.pictureInPictureElement === pv || pv.webkitPresentationMode === 'picture-in-picture');
+async function pip() {
+  if (!pv) {
+    pv = document.createElement('video');
+    Object.assign(pv, { src: GUIDE, muted: true, loop: true, playsInline: true });
+    pv.setAttribute('playsinline', '');
+    pv.setAttribute('aria-hidden', 'true');
+    pv.tabIndex = -1;
+    pv.className = 'pv';
+    document.body.append(pv);
+  }
+  if (pipOn()) return;
+  const pl = pv.play();
+  if (pv.readyState < 1)
+    await new Promise((y, n) => {
+      pv.onloadedmetadata = y;
+      pv.onerror = n;
+    });
+  await pl;
+  if (pv.requestPictureInPicture) await pv.requestPictureInPicture();
+  else pv.webkitSetPresentationMode('picture-in-picture');
+}
+function pipOff() {
+  if (!pv) return;
+  try {
+    if (document.pictureInPictureElement === pv) document.exitPictureInPicture();
+    else if (pipOn()) pv.webkitSetPresentationMode('inline');
+  } catch {}
+  pv.pause();
+}
+/* 적용: 지금 할 일을 한 단계씩만 보여준다. 아이콘은 파일을 연 것과 설치를 마친 것을 구분한다. */
+const LIMIT = 8 * 6e4;
+let pend = store.get('pend', {});
+const HOW = [
+  '팝업에서 [허용]을 눌러요.',
+  '[설정으로 바로가기]를 눌러요. 버튼이 없으면 설정 앱을 열어요.',
+  '설정 맨 위 [프로필이 다운로드됨]을 눌러요.',
+  '오른쪽 위 [설치]를 눌러요.',
+  '확인 화면이 나오면 [설치]를 한 번 더 눌러요.',
+  '[완료]를 누르면 홈 화면에 아이콘이 생겨요.',
+];
+function sheet(k, pick) {
   const t = T[k],
     st = stepsOf(k),
     d = new Set(done[k] || []);
   if (!$('modal').firstChild) last = document.activeElement;
   const TX = {
-    img: ['이미지 모두 저장', '고른 이미지를 사진에 한꺼번에 넣어요.', '사진에 모두 저장'],
+    img: ['이미지 저장', '사진에 모두 저장', `${esc(t.n)}의 배경화면과 위젯 이미지를 한꺼번에 저장해요.`],
     icons: [
-      '아이콘 한 번에 설치',
-      `아이폰 Safari에서 누른 뒤 설정 앱에서 [설치]를 누르면 ${APPS.length}개가 함께 추가돼요.`,
-      '아이콘 설치 파일 열기',
+      '아이콘 설치',
+      '설치 파일 열기',
+      `아이콘 ${APPS.length}개를 한 번에 추가해요. 처음이라면 20초 영상을 먼저 봐 주세요.`,
     ],
-    wall: ['배경화면 지정', '사진 앱에서 배경화면을 열고 공유 버튼, [배경화면으로 사용]을 눌러요.', '했어요'],
+    wall: [
+      '배경화면 지정',
+      '지정했어요',
+      '사진 앱에서 배경화면을 열고 공유 버튼, [배경화면으로 사용]을 눌러요.',
+    ],
     widget: [
       '위젯 올리기',
+      '올렸어요',
       '포토위젯 앱의 사진 위젯에서 저장한 이미지를 고르고 홈 화면에 추가해요.',
-      '했어요',
     ],
   };
+  const nx = st.find((s) => !d.has(s)),
+    at = pick || nx;
+  const wait = at === 'icons' && pend[k] && !d.has('icons'),
+    fin = !at,
+    over = wait && Date.now() - pend[k] > LIMIT;
+  const first = !Object.values(done).some((a) => a.includes('icons')),
+    pipOK =
+      !inFrame && (document.pictureInPictureEnabled || HTMLVideoElement.prototype.webkitSetPresentationMode);
+  const vd = `<video class="gv" src="${GUIDE}" poster="install-guide.jpg" muted loop playsinline controls preload="metadata" aria-label="아이콘 설치 방법 영상, 20초. 같은 내용이 아래 글 순서에도 있어요."></video><div class="ch" role="group" aria-label="막힌 단계부터 영상 보기">${HOW.map((h, i) => `<button data-at="${i}" aria-label="${i + 1}단계부터 보기: ${h}">${i + 1}</button>`).join('')}</div>${pipOK ? '<button class="btn alt" data-pip>영상을 작은 창으로 띄우기</button><p class="sm mut">설정으로 이동하면 이 안내가 가려져요. 작은 창을 먼저 띄우면 설정에서도 보면서 따라 할 수 있어요.</p>' : ''}`;
+  const txt = `<details><summary>글로 보기</summary><ol>${HOW.map((h) => `<li>${h}</li>`).join('')}</ol></details>`;
+  const guide = pipOn()
+    ? `<p class="sm mut">작은 창의 영상을 보면서 진행하면 돼요. 창을 닫았다면 아래에서 다시 볼 수 있어요.</p><details><summary>막힌 단계부터 영상 보기</summary>${vd}</details>`
+    : first || wait
+      ? vd + txt
+      : `<details><summary>설치 방법 다시 보기 (20초 영상)</summary>${vd}</details>`;
+  const help = `<details><summary>안 되거나 되돌리고 싶을 때</summary><p>설치 버튼이 막히면 '도난당한 기기 보호'가 켜져 있을 수 있어요. 집처럼 자주 가는 곳에서 다시 해 보세요.</p><p>원래 앱은 지우지 말고 [홈 화면에서 제거]만 하세요.</p><p>되돌리기: 설정, 일반, VPN 및 기기 관리에서 프로필을 지우면 아이콘도 함께 사라져요.</p></details>`;
+  const rc = recs()[0];
+  const body = fin
+    ? `<p>홈 화면을 확인해 보세요. 이 테마는 언제든 광고 없이 다시 받을 수 있어요.</p><label class="sea"><input type="checkbox" id="sea" ${store.get('sea', false) ? 'checked' : ''}><span><strong>계절이 바뀌면 새 테마 알림 받기</strong><small>시연용이라 실제 알림은 가지 않아요.</small></span></label>${rc ? `<button class="btn" data-next="${rc}">다음 테마 보기: ${esc(T[rc].n)}</button>` : ''}`
+    : wait
+      ? `<p>${over ? '8분이 지나 설치 파일이 지워졌을 수 있어요. 광고 없이 다시 열 수 있어요.' : '설정에서 [설치]까지 마쳐 주세요. 막히면 돌아와서 영상 아래 번호를 눌러 보세요.'}</p>${guide}${over ? '' : '<p class="left">남은 시간 <b id="lt" role="timer"></b></p>'}<button class="btn" data-s="${over ? 'icons' : 'icok'}">${over ? '설치 파일 다시 열기 (광고 없음)' : '홈 화면에 아이콘이 생겼어요'}</button>${over ? '<button class="btn alt" data-s="icok">이미 설치했어요</button>' : '<button class="btn alt" data-s="icons">다시 열기 (광고 없음)</button>'}${help}`
+      : `<p>${TX[at][2]}</p>${at === 'icons' ? guide + '<p class="sm mut">아이폰 Safari에서 열어 주세요. 8분 안에 설치하지 않으면 파일이 사라져요. 화면 문구는 iOS 버전에 따라 조금 다를 수 있어요.</p>' : ''}<button class="btn" data-s="${at}">${TX[at][1]}</button>${at === 'icons' ? help : ''}`;
   open_(
-    `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.n)} 적용하기"><h2>${d.size === st.length ? '적용을 마쳤어요' : '광고는 끝, 이제 적용만'}</h2><p class="mut">${esc(t.n)}. 설정 앱에 다녀와도 진행 상황이 남아 있어요.</p><button class="btn" id="all" style="margin-top:16px">전체 파일 한 번에 받기 (.zip)</button><p class="msg" id="sm" role="status"></p>${st.map((s) => `<div class="step ${d.has(s) ? 'ok' : ''}"><span class="ck">${CK}</span><div><strong>${TX[s][0]}</strong><p>${TX[s][1]}</p><button class="go" data-s="${s}">${d.has(s) && (s === 'wall' || s === 'widget') ? '완료 취소' : TX[s][2]}</button>${s === 'icons' ? `<details><summary>설치 방법과 안 될 때</summary><ol><li>버튼을 누르고 [허용]을 눌러요.</li><li>8분 안에 설정 앱을 열고 [프로필이 다운로드됨]을 눌러요. 8분이 지나면 파일이 사라져요.</li><li>오른쪽 위 [설치]를 누르고 화면 안내를 따라가요.</li><li>홈 화면에 아이콘이 한꺼번에 생겨요. 원래 앱은 지우지 말고 [홈 화면에서 제거]만 하세요.</li></ol><p>설치가 막히면 '도난당한 기기 보호'가 켜져 있을 수 있어요. 집처럼 자주 가는 곳에서 다시 해 보세요.</p><p>되돌리기: 설정, 일반, VPN 및 기기 관리에서 프로필을 지우면 아이콘도 함께 사라져요.</p></details>` : ''}</div></div>`).join('')}<button class="btn alt" id="x" style="margin-top:16px">닫기</button></div></div>`,
+    `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.n)} 적용하기"><p class="mut sm">${esc(t.n)}</p><h2>${fin ? '적용을 마쳤어요' : `${st.indexOf(at) + 1}. ${TX[at][0]}`}</h2><div class="wz" style="grid-template-columns:repeat(${st.length},1fr)">${st.map((s) => `<button data-p="${s}" class="${d.has(s) ? 'ok' : ''}" ${s === at ? 'aria-current="step"' : ''} aria-label="${TX[s][0]}${d.has(s) ? ', 완료' : ''}"><i></i><span>${d.has(s) ? '✓ ' : ''}${TX[s][0]}</span></button>`).join('')}</div><div class="now">${body}</div><p class="msg" id="sm" role="status"></p><button class="go2" id="all">파일로 한꺼번에 받기 (.zip)</button><button class="btn alt" id="x">${fin ? '닫기' : '나중에 이어서 하기'}</button></div></div>`,
   );
+  $('modal').querySelector('.now .btn')?.focus({ preventScroll: true });
   const say = (s) => {
       if ($('sm')) $('sm').textContent = s;
     },
@@ -2631,10 +2726,30 @@ function sheet(k) {
       v ? d.add(s) : d.delete(s);
       done[k] = [...d].filter((q) => st.includes(q));
       store.set('done', done);
+    },
+    setP = (v) => {
+      v ? (pend[k] = v) : delete pend[k];
+      store.set('pend', pend);
     };
+  clearInterval(timer);
+  if (wait && !over) {
+    const tk = () => {
+      const r = LIMIT - (Date.now() - pend[k]);
+      if (!$('lt')) return clearInterval(timer);
+      if (r <= 0) {
+        clearInterval(timer);
+        sheet(k, 'icons');
+        return;
+      }
+      $('lt').textContent =
+        `${Math.floor(r / 6e4)}분 ${String(Math.floor((r % 6e4) / 1e3)).padStart(2, '0')}초`;
+    };
+    tk();
+    timer = setInterval(tk, 1000);
+  }
   let ready;
   const imgs = () => (ready ??= images(k));
-  imgs();
+  if (at === 'img') imgs();
   $('x').onclick = close;
   $('all').onclick = async (e) => {
     e.target.disabled = true;
@@ -2649,12 +2764,50 @@ function sheet(k) {
     }
     if ($('all')) $('all').disabled = false;
   };
+  document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => sheet(k, b.dataset.p)));
+  if ($('sea')) $('sea').onchange = (e) => store.set('sea', e.target.checked);
+  const gv = $('modal').querySelector('.now>.gv');
+  if (gv && !pipOn() && !matchMedia('(prefers-reduced-motion:reduce)').matches) gv.play().catch(() => {});
+  document.querySelectorAll('[data-at]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const v = b.closest('.ch').previousElementSibling;
+        v.currentTime = (b.dataset.at * 10) / 3 + 0.05;
+        v.play().catch(() => {});
+        b.parentNode.querySelectorAll('button').forEach((q) => q.setAttribute('aria-pressed', q === b));
+      }),
+  );
+  document.querySelectorAll('[data-pip]').forEach(
+    (b) =>
+      (b.onclick = async () => {
+        try {
+          await pip();
+          say('작은 창이 떴어요. 이제 설치 파일을 열어 주세요.');
+        } catch {
+          say('이 브라우저에서는 작은 창을 띄울 수 없어요. 영상을 먼저 보고 진행해 주세요.');
+        }
+      }),
+  );
+  document.querySelectorAll('[data-next]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        close();
+        go('theme-' + b.dataset.next);
+      }),
+  );
   document.querySelectorAll('[data-s]').forEach(
     (b) =>
       (b.onclick = async () => {
         const s = b.dataset.s;
         if (s === 'wall' || s === 'widget') {
-          mark(s, !d.has(s));
+          mark(s);
+          sheet(k);
+          return;
+        }
+        if (s === 'icok') {
+          pipOff();
+          mark('icons');
+          setP(0);
           sheet(k);
           return;
         }
@@ -2667,10 +2820,15 @@ function sheet(k) {
               for (const q of f) z.file(q.name, await q.arrayBuffer());
               await save('배경화면과_위젯.zip', await z.generateAsync({ type: 'blob' }));
             } else for (const q of f) await save(q.name, q);
-          } else await save('아이콘설치.mobileconfig', profile(k));
-          mark(s);
-          sheet(k);
-          say(s === 'icons' ? '설정 앱에서 다운로드된 프로필을 확인해 주세요.' : '저장했어요.');
+            mark(s);
+            sheet(k);
+            say('저장했어요.');
+          } else {
+            await save('아이콘설치.mobileconfig', profile(k));
+            mark('icons', false);
+            setP(Date.now());
+            sheet(k, 'icons');
+          }
         } catch (x) {
           if (x?.name !== 'AbortError')
             say(
@@ -2758,5 +2916,11 @@ addEventListener('hashchange', () => {
   } catch {}
   memo.clear();
   learn();
-  if (!$('modal').firstChild) draw();
+  if (!$('modal').firstChild) {
+    draw();
+    const w = Object.keys(pend)
+      .filter((k) => T[k] && stepsOf(k).includes('icons') && Date.now() - pend[k] < 36e5)
+      .sort((a, b) => pend[b] - pend[a])[0];
+    if (w) sheet(w, 'icons');
+  }
 })();
