@@ -1971,3 +1971,11 @@ main.dots .hd {
 .rec #scn {
   margin-bottom: 20px;
 }
+@media (min-width: 900px) {
+  .solo .stage {
+    grid-template-columns: 400px;
+  }
+  .solo .pitch {
+    display: none;
+  }
+}

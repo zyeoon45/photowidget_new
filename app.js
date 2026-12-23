@@ -2925,7 +2925,7 @@ const SLOW = +(new URLSearchParams(location.search).get('slow') || 1),
   WIDE = matchMedia('(min-width:900px)'),
   CALM = matchMedia('(prefers-reduced-motion:reduce)');
 if (new URLSearchParams(location.search).has('rec')) document.body.classList.add('rec');
-const TOUR = () => WIDE.matches && (!location.hash || location.hash === '#home');
+const TOUR = () => WIDE.matches && !location.hash;
 const K = 'ribbon',
   ALLP = () => PARTS(T[K]).map((p) => p[0]);
 let run = 0,
@@ -3255,6 +3255,10 @@ function ctl() {
   $('free').textContent = '직접 써 보기';
   $('free').hidden = !touring;
   document.body.classList.toggle('touring', touring);
+  /* 직접 써 보기: 설명을 모두 빼고 앱만 보여준다 */ document.body.classList.toggle(
+    'solo',
+    !touring && !TOUR(),
+  );
 }
 async function play(i = 0) {
   const id = ++run;
@@ -3301,10 +3305,12 @@ function tourOff() {
   hand().className = '';
   loadState();
   trail.drawn = null;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(null, '', '#app');
+  trail = ['home'];
   draw();
   $('main').scrollTop = 0;
   ctl();
+  $('main').focus({ preventScroll: true });
 }
 $('scn').innerHTML = SC.map((s, i) => `<li><button data-i="${i}"><i></i>${s.n}</button></li>`).join('');
 say(0);
