@@ -5,7 +5,7 @@
     <title>포토위젯 테마 한 번에 받기</title>
     <meta
       name="claude:search"
-      content="포토위젯의 테마 구성 보기 화면을 개선한 비공식 과제용 앱 프로토타입. 배경화면, 아이콘, 위젯을 광고 한 번으로 모두 받고, 받은 기록으로 2026 폰꾸 결산과 취향 맞춤 테마를 보여준다. 테마 그림으로 채운 큰 2026 숫자와 넘겨보는 결산 스토리, 2열 이미지 피드, 점 무늬 위젯 갤러리, 광고 수익 계산기로 된 모바일 앱 화면. 폰꾸미기, 테마 스토어, 연말결산."
+      content="포토위젯의 테마 구성 보기 화면을 개선한 비공식 과제용 앱 프로토타입. 배경화면, 아이콘, 위젯을 광고 한 번으로 모두 받고, 받은 기록으로 2026 폰꾸 결산과 취향 맞춤 테마를 보여준다. 작가 페이지, 그림을 올려 테마로 바꾸는 신청 화면, 작가 스튜디오가 있다. 계절 배경의 홈, 2열 갤러리, 알약 모양 하단바로 된 모바일 앱 화면. 폰꾸미기, 테마 스토어, 연말결산."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link
@@ -20,14 +20,14 @@
         <h1>테마 하나에<br />광고도 한 번</h1>
         <p>
           테마 구성 보기에서 배경화면, 아이콘, 위젯을 받을 때마다 광고가 붙던 흐름을 버튼 하나로 묶었어요.
-          받은 기록은 2026 폰꾸 결산과 취향에 맞춘 다음 테마로 이어져요.
-          <a href="#revenue" style="color: inherit; font-weight: 700">광고 수익 계산 보기</a>
+          작가의 링크와 2026 폰꾸 결산이 새로운 사용자를 이 경험으로 데려와요.
+          <a href="#post-2" style="color: inherit; font-weight: 700">작가 게시물부터 따라가기</a>
         </p>
         <div style="margin-top: 32px">
           <div class="cnt">
             <span>하나씩</span>
-            <div><i></i><i></i><i></i><i></i><i></i></div>
-            <span>5번</span>
+            <div><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span>6번</span>
           </div>
           <div class="cnt now">
             <span>한 번에</span>
@@ -36,12 +36,12 @@
           </div>
         </div>
         <p class="sm mut">
-          구성품 5개인 테마를 모두 받을 때의 광고 횟수. 공개 정보만으로 만든 비공식 과제용 콘셉트이고, 테마
-          그림은 모두 새로 그렸어요.
+          배경화면 1개, 위젯 3개, 아이콘팩 1개를 적용할 때의 광고 횟수. 아이콘은 받을 때와 설치할 때 한 번씩
+          셌어요. 공개 정보만으로 만든 비공식 과제용 콘셉트이고, 테마 그림은 모두 새로 그렸어요.
         </p>
       </section>
       <div class="app" id="app">
-        <main id="main"></main>
+        <main id="main" tabindex="-1" style="outline: 0"></main>
         <div id="cta"></div>
         <div id="story"></div>
         <nav id="nav" aria-label="하단 메뉴"></nav>

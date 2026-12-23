@@ -1,4 +1,5 @@
-const $ = (i) => document.getElementById(i),
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt() + ';'),
+  $ = (i) => document.getElementById(i),
   F = '"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif';
 const store = {
   get(k, d) {
@@ -1231,6 +1232,10 @@ function wall(c, t) {
     });
     return;
   }
+  if (t.me) {
+    cover(c, t.img, 0, 0, W, H);
+    return;
+  }
   if (WL[t.w || t.m]) {
     WL[t.w || t.m](c, t);
     return;
@@ -1364,6 +1369,7 @@ const WD = {
     c.roundRect(0, 0, 452, 452, 84);
     c.clip();
     if (t.mine) cover(c, photos[0], 0, 0, 452, 452);
+    else if (t.me) cover(c, t.img, 0, 0, 452, 452);
     else {
       c.fillStyle = t.b;
       c.fillRect(0, 0, 452, 452);
@@ -1438,7 +1444,7 @@ const PARTS = (t) => [
   ['wall', '배경화면', '1179 × 2556'],
   ['icons', '아이콘팩', `앱 ${APPS.length}개`],
   ['dday', '새해 디데이 위젯', '작은 크기'],
-  ['photo', t.mine ? '올해의 테마 위젯' : '문구 위젯', '작은 크기'],
+  ['photo', t.mine ? '올해의 테마 위젯' : t.me ? '작품 위젯' : '문구 위젯', '작은 크기'],
   ['cal', '달력 위젯', '중간 크기'],
 ];
 
@@ -1490,7 +1496,11 @@ function learn() {
   const tags = Object.entries(fq).sort((a, b) => b[1] - a[1]),
     top = tags[0]?.[0],
     months = Array.from({ length: 12 }, (_, i) => L.filter((e) => e[0] === i + 1).map((e) => e[1]));
+  const mb = [0, 0, 0, 0, 0];
+  ks.forEach((k) => mb[T[k].by]++);
+  const fav = mb.indexOf(Math.max(...mb));
   I = {
+    fav,
     ks,
     parts,
     fq,
@@ -1527,11 +1537,11 @@ function learn() {
 const score = (k) =>
   T[k].tag.reduce((a, g) => a + (I.fq[g] || 0) + (pref.has(g) ? 10 : 0), 0) + (fol.has(T[k].by) ? 6 : 0);
 const recs = () =>
-  Object.keys(T)
-    .filter((k) => k !== 'mine' && !got[k] && !hid.has(k))
+  all()
+    .filter((k) => !got[k] && !hid.has(k))
     .sort((a, b) => score(b) - score(a));
 const why = (k) => {
-  if (fol.has(T[k].by)) return `팔로우한 ${BY[T[k].by]}의 테마예요`;
+  if (fol.has(T[k].by)) return `팔로우한 ${esc(BY[T[k].by])}의 테마예요`;
   const g = [...T[k].tag].sort(
     (a, b) => pref.has(b) * 10 + (I.fq[b] || 0) - (pref.has(a) * 10 + (I.fq[a] || 0)),
   )[0];
@@ -1546,6 +1556,7 @@ const saveLog = (k, p) => {
   if (n.length) {
     log.push([now.getMonth() + 1, k, n]);
     store.set('log', log);
+    if (T[k].by != null) hit(T[k].by, 1);
   }
   learn();
 };
@@ -1570,7 +1581,7 @@ function recap(c) {
     c.restore();
     tx(c, `${i + 1}월`, x + 110, y + 256, 28, 650, ink, 'center');
   });
-  tx(c, I.total ? `가장 많이 받은 건 ${PN[I.parts[0][0]]}` : '', 70, 1290, 40, 750, ink);
+  tx(c, I.total ? `올해의 작가는 ${BY[I.fav]}` : '', 70, 1290, 40, 750, ink);
 }
 const mini = (k) =>
   cv(300, 300, 1, (c) => {
@@ -1674,7 +1685,7 @@ const NM = {
   photo: ' 위젯',
 };
 const pin = (k, a, cls = 'pin', nm) =>
-  `<button class="${cls}" data-go="${a === 'card' ? 'recap' : 'theme-' + k}">${slot(k, a)}<span class="nm">${nm || T[k].n + NM[a]}</span></button>`;
+  `<button class="${cls}" data-go="${a === 'card' ? 'recap' : 'theme-' + k}">${slot(k, a)}<span class="nm">${esc(nm || T[k].n + NM[a])}</span></button>`;
 const fill = () => {
   seen?.disconnect();
   seen = new IntersectionObserver(
@@ -1691,7 +1702,7 @@ const fill = () => {
   document.querySelectorAll('[data-a]').forEach((e) => seen.observe(e));
 };
 const pinw = (k, a, o = {}) =>
-  `<div class="pinw"><button class="pin" data-go="theme-${k}" aria-label="${T[k].n}, ${T[k].d}">${o.badge ? `<em>${o.badge}</em>` : ''}${slot(k, a)}${o.cta ? `<span class="buy">한 번에 받기${SVG('M7 17L17 7M8 7h9v9', 20)}</span>` : ''}</button><div class="cap"><span><strong>${T[k].n}</strong>${o.why ? `<br>${why(k)}` : ''}</span><button data-more="${k}" aria-label="${T[k].n} 더보기">${SVG('M5 12h.01M12 12h.01M19 12h.01', 24)}</button></div></div>`;
+  `<div class="pinw"><button class="pin" data-go="theme-${k}" aria-label="${esc(T[k].n)}, ${esc(T[k].d)}">${o.badge ? `<em>${o.badge}</em>` : ''}${slot(k, a)}${o.cta ? `<span class="buy">한 번에 받기${SVG('M7 17L17 7M8 7h9v9', 20)}</span>` : ''}</button><button class="bm" data-bm="${k}" aria-pressed="${bms.has(k)}" aria-label="${esc(T[k].n)} 북마크">${SVG('M7 4h10v16l-5-4-5 4z', 24)}</button><div class="cap"><span><strong>${esc(T[k].n)}</strong>${o.why ? `<br>${why(k)}` : ''}</span><button data-more="${k}" aria-label="${esc(T[k].n)} 더보기">${SVG('M5 12h.01M12 12h.01M19 12h.01', 24)}</button></div></div>`;
 const FORM = ['home', 'zoom', 'set', 'full', 'photo', 'wall', 'zoom', 'home', 'set', 'icons', 'full', 'zoom'];
 const feed = (ks, o = {}) => {
   const c = ['', ''],
@@ -1738,71 +1749,412 @@ function year(c) {
 }
 const top_ = (h, b) =>
   `<div class="top">${b ? `<button class="round" data-back aria-label="뒤로">${BACK}</button><span></span>` : `<h2>${h}</h2>`}<span class="tag">비공식 콘셉트</span></div>`;
-const all = () => Object.keys(T).filter((k) => k !== 'mine');
+const all = () => Object.keys(T).filter((k) => k !== 'mine' && (k !== 'me' || mine_()?.ok));
 const GAL = {
-  테마: () =>
-    feed(
-      all().filter((k) => !hid.has(k)),
-      { form: ['full', 'home', 'set', 'full', 'home'] },
-    ),
-  배경화면: () =>
-    feed(
-      all().filter((k) => !hid.has(k)),
-      { form: ['wall', 'zoom', 'tall', 'wall', 'zoom'] },
-    ),
-  위젯: () =>
-    `<div class="bento">${all()
-      .map((k, i) => pin(k, ['cal', 'photo', 'photo', 'dday', 'photo'][i % 5], i % 5 ? 'tile' : 'tile w2'))
-      .join('')}</div>`,
-  아이콘: () =>
-    `<div class="bento">${all()
-      .map((k) => pin(k, 'icons', 'tile', T[k].n))
-      .join('')}</div>`,
+  테마: (f) => feed(f, { form: ['full', 'home', 'set', 'full', 'home'] }),
+  배경화면: (f) => feed(f, { form: ['wall', 'zoom', 'tall', 'wall', 'zoom'] }),
+  위젯: (f) =>
+    `<div class="bento">${f.map((k, i) => pin(k, ['cal', 'photo', 'photo', 'dday', 'photo'][i % 5], i % 5 ? 'tile' : 'tile w2')).join('')}</div>`,
+  아이콘: (f) => `<div class="bento">${f.map((k) => pin(k, 'icons', 'tile', T[k].n)).join('')}</div>`,
 };
 const owned = () =>
   Object.keys(got)
     .filter((k) => T[k])
     .reverse();
 const ownedRow = (ks) =>
-  `<div class="bento">${ks.map((k) => `<button class="tile" data-go="theme-${k}">${slot(k, 'tall')}<span class="nm">${T[k].n}<br><span class="mut">구성품 ${got[k].length}개</span></span></button>`).join('')}</div>`;
+  `<div class="bento">${ks.map((k) => `<button class="tile" data-go="theme-${k}">${slot(k, 'tall')}<span class="nm">${esc(T[k].n)}<br><span class="mut">구성품 ${got[k].length}개</span></span></button>`).join('')}</div>`;
+/* 작가 협업: 작가 이름과 성과 숫자는 예시, 이 기기에서 한 행동은 실제로 더해진다 */
+const BIO = [
+  '손그림 과일과 꽃을 그려요',
+  '밤과 빛을 모으는 디지털 작업실',
+  '말랑하고 졸린 친구들을 그려요',
+  '종이와 펜으로 채운 낙서장',
+];
+const EX = [
+  [860, 361, 118],
+  [1420, 582, 204],
+  [1200, 540, 210],
+  [730, 299, 96],
+];
+let ev = store.get('ev', {}),
+  bms = new Set(store.get('bm', [])),
+  viaLink = /^#maker-/.test(location.hash),
+  homeTab = '추천',
+  myTab = '받은 테마',
+  gt = '전체',
+  qy = '',
+  trail = [location.hash.slice(1) || 'home'],
+  goingBack = false,
+  share = 50;
+const hit = (b, i) => {
+  (ev[b] ??= [0, 0, 0])[i]++;
+  store.set('ev', ev);
+};
+const loadImg = (u) =>
+  new Promise((r, j) => {
+    const i = new Image();
+    i.onload = () => r(i);
+    i.onerror = j;
+    i.src = u;
+  });
+const makerThemes = (b) =>
+  all()
+    .filter((k) => T[k].by === b)
+    .sort((a, c) => !!got[a] - !!got[c]);
+const av = (b, c = '') => `<span class="av ${c}">${esc(BY[b][0])}</span>`;
+const site = () => location.href.split('#')[0];
+async function copy(text, say) {
+  try {
+    await navigator.clipboard.writeText(text);
+    say('링크를 복사했어요.');
+  } catch {
+    say('복사가 막혀 있어요. 이 주소를 길게 눌러 복사하세요: ' + text);
+  }
+}
+/* 작가가 올린 그림 한 장으로 테마 만들기 */
+function setMine(d, im) {
+  const s = cv(24, 24, 1, (c) => c.drawImage(im, 0, 0, 24, 24))
+      .getContext('2d')
+      .getImageData(0, 0, 24, 24).data,
+    bins = Array(12).fill(0);
+  let L = 0,
+    S = 0;
+  for (let i = 0; i < s.length; i += 4) {
+    const r = s[i] / 255,
+      g = s[i + 1] / 255,
+      b = s[i + 2] / 255,
+      x = Math.max(r, g, b),
+      n = Math.min(r, g, b),
+      q = x - n;
+    L += (x + n) / 2;
+    S += q;
+    if (q)
+      bins[
+        Math.floor((x === r ? ((g - b) / q + 6) % 6 : x === g ? (b - r) / q + 2 : (r - g) / q + 4) * 2) % 12
+      ] += q;
+  }
+  const n = s.length / 4,
+    h = bins.indexOf(Math.max(...bins)) * 30 + 15,
+    sat = S / n < 0.03 ? 0 : 1,
+    hs = (a, l) => `hsl(${h} ${a * sat}% ${l}%)`;
+  L /= n;
+  BY[4] = d.name;
+  BIO[4] = d.bio || '내 그림으로 폰을 꾸며요';
+  M.me = (c) => {
+    c.save();
+    c.beginPath();
+    c.roundRect(-0.45, -0.45, 0.9, 0.9, 0.2);
+    c.clip();
+    cover(c, im, -0.45, -0.45, 0.9, 0.9);
+    c.restore();
+  };
+  T.me = {
+    by: 4,
+    me: 1,
+    img: im,
+    m: 'me',
+    n: d.theme,
+    d: `${d.name} 작가의 그림으로 만든 테마`,
+    tag: [L < 0.38 ? '밤' : S / n > 0.32 ? '반짝이는' : L > 0.68 ? '파스텔' : '차분한'],
+    a: hs(60, 93),
+    b: hs(55, 80),
+    ic: hs(70, 96),
+    gl: hs(52, 34),
+    ink: hs(40, 20),
+    dk: L < 0.45 ? 1 : 0,
+    q: d.theme,
+  };
+  memo.clear();
+}
+const mine_ = () => store.get('mk', null);
+
+const season = `<div class="season"><svg viewBox="0 0 390 250" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff">${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 83) % 390}" cy="${((i * 47) % 170) + 8}" r="${1.5 + (i % 3)}"/>`).join('')}</g></svg></div>`;
+const hdr = (t, s = 1) =>
+  `<div class="hdr"><h2>${t}</h2><span class="tag">비공식 콘셉트</span>${s ? `<button class="round" data-find aria-label="테마 찾기">${SVG('M10.500 4a6.500 6.500 0 1 0 .01 0M15.500 15.500L20 20')}</button>` : ''}</div>`;
+const tabs = (a, v, k) =>
+  `<div class="tabs">${a.map((x) => `<button data-${k}="${x}" aria-pressed="${x === v}">${x}</button>`).join('')}</div>`;
+const hd = (t, p, g, l = '더보기') =>
+  `<div class="hd ${g ? 'go' : ''}"><div><h3>${t}</h3>${p ? `<p class="sm mut">${p}</p>` : ''}</div>${g ? `<button data-go="${g}">${l}</button>` : ''}</div>`;
+const rail = (ks, a) => `<div class="rail">${ks.map((k) => pinw(k, a)).join('')}</div>`;
+const mk = (b) => {
+  const ks = makerThemes(b);
+  return `<button class="mk" data-go="maker-${b}"><span class="th">${ks
+    .slice(0, 3)
+    .map((k) => slot(k, 'zoom'))
+    .join(
+      '',
+    )}</span><span class="who">${av(b)}<span><strong>${esc(BY[b])}</strong><br><span class="sm mut">${esc(BIO[b])}</span></span><span class="sm mut">테마 ${ks.length}개</span></span></button>`;
+};
+const makers = () => [...(T.me && mine_()?.ok ? [4] : []), 2, 0, 1, 3];
+const Q = [
+  [
+    '결산',
+    'recap',
+    'M12 3l2.600 5.700 6.200.700-4.600 4.200 1.300 6.100L12 16.600l-5.500 3.100 1.300-6.100L3.200 9.400l6.200-.700z',
+  ],
+  ['테마', 'g:테마', 'M5 4h14v16H5zM9 17h6'],
+  ['작가', 'community', 'M12 4a4 4 0 1 0 .01 0zM4 21c0-4 4-6 8-6s8 2 8 6z'],
+  ['위젯', 'g:위젯', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h16v7H4z'],
+  ['아이콘', 'g:아이콘', 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z'],
+  ['배경화면', 'g:배경화면', 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'],
+];
+
+function homeHTML() {
+  const r = recs(),
+    o = owned().filter((k) => k !== 'mine'),
+    tg = [...new Set([...Object.keys(I.fq).sort((a, b) => I.fq[b] - I.fq[a]), ...Object.keys(TYPE)])];
+  let s =
+    season +
+    hdr('홈') +
+    `<div class="quick">${Q.map(([n, g, p]) => `<button ${g.startsWith('g:') ? `data-gal="${g.slice(2)}"` : g === 'community' ? 'data-ht="커뮤니티"' : `data-go="${g}"`}><i>${SVG(p, 25)}</i>${n}</button>`).join('')}</div>` +
+    tabs(['추천', '커뮤니티'], homeTab, 'ht');
+  if (homeTab === '추천') {
+    s +=
+      `<div class="bans"><button class="ban" style="background:#f2807b" data-go="${I.ks.length ? 'recap' : 'gallery'}"><span><h3>2026<br>폰꾸 결산</h3><p>${I.ks.length ? `올해 테마 ${I.ks.length}개로 꾸민 나는 어떤 유형일까?` : '첫 테마를 받으면 결산이 시작돼요'}</p><em>${I.ks.length ? '내 결산 보기' : '테마 고르기'}</em></span><b id="yr" style="display:contents"></b></button><button class="ban" style="background:#ffe39a" data-go="maker-2"><span><h3>말랑상점<br>작가의 테마</h3><p>좋아하는 그림을 광고 한 번으로 내 폰에</p><em>작가 만나기</em></span>${slot('cat', 'zoom')}</button></div>` +
+      (r.length
+        ? hd('광고 한 번으로 전부 받기', '배경화면, 위젯, 아이콘이 한 세트예요.', 'gallery', '전체 보기') +
+          rail(r.slice(0, 7), 'full')
+        : '') +
+      hd('작가와 함께 만든 테마', '팔로우하면 새 테마가 추천 위쪽에 보여요.') +
+      `<div class="mks">${makers().slice(0, 2).map(mk).join('')}</div>` +
+      hd('내 취향에 맞춘 테마', '좋아하는 분위기를 누르면 순서가 바로 바뀌어요.') +
+      `<div class="chips" role="group" aria-label="취향 고르기">${tg.map((g) => `<button data-tag="${g}" aria-pressed="${pref.has(g)}">${g}</button>`).join('')}</div>` +
+      (r.length
+        ? feed(r.slice(0, 10), { why: 1, cta: 1 })
+        : '<p class="mut" style="padding:20px 8px">보여 줄 새 테마가 없어요.</p>') +
+      (o.length ? hd('다시 꺼내 쓰기', '이미 받은 테마라 광고가 없어요.', 'my') + rail(o, 'full') : '');
+  } else
+    s +=
+      hd('포토위젯 공식 작가', '작가 이름과 소개는 모두 예시예요.') +
+      `<div class="mks">${makers().map(mk).join('')}</div>` +
+      hd('SNS에서 만난 작가의 테마', '작가 게시물에서 받기까지 이어지는 흐름이에요.') +
+      `<button class="btn alt" data-go="post-2">게시물 예시부터 따라가 보기</button>` +
+      hd('작가님을 기다려요', '그림 한 장이면 배경화면, 위젯, 아이콘이 만들어져요.') +
+      `<button class="btn" data-go="join">내 그림으로 테마 만들기</button><div style="height:8px"></div><button class="btn alt" data-go="studio">작가 스튜디오 보기</button>` +
+      hd('배경화면 모아보기', '') +
+      rail(
+        all()
+          .filter((k) => !hid.has(k))
+          .slice(4, 14),
+        'wall',
+      );
+  return s;
+}
+const found = () =>
+  all().filter(
+    (k) =>
+      !hid.has(k) &&
+      (gt === '전체' || T[k].tag.includes(gt)) &&
+      (!qy || [T[k].n, T[k].d, BY[T[k].by], ...T[k].tag].join(' ').toLowerCase().includes(qy.toLowerCase())),
+  );
+const results = () => {
+  const f = found();
+  $('res').innerHTML = f.length
+    ? GAL[filter](f)
+    : `<div class="empty" style="background:var(--soft)"><strong>찾는 테마가 없어요</strong><p class="mut">다른 말이나 분위기로 찾아보세요.</p></div>`;
+  fill();
+};
+function makerHTML(b) {
+  const ks = makerThemes(b),
+    k = ks.find((x) => !got[x]) || ks[0],
+    t = T[k];
+  return (
+    top_('', 1) +
+    (viaLink
+      ? `<p class="via">${esc(BY[b])} 작가님의 링크로 오셨네요. 광고 한 번이면 아래 테마를 전부 받아요.</p>`
+      : '') +
+    `<div class="cover">${slot(k, 'zoom')}</div>${av(b, 'face')}<div class="maker" style="grid-template-columns:1fr auto;margin-top:8px"><span><strong style="font-size:23px">${esc(BY[b])}</strong><br><span class="mut">${esc(BIO[b])}${b < 4 ? ' (예시 작가)' : ''}</span></span><button data-fol="${b}" aria-pressed="${fol.has(b)}">${fol.has(b) ? '팔로잉' : '팔로우'}</button></div>
+ <div class="show" style="margin-top:18px">${`<div id="mp" style="display:contents"></div>`}</div><h3 style="font-size:21px;margin-top:18px">${esc(t.n)}</h3><p class="mut" style="margin-bottom:13px">배경화면, 아이콘 ${APPS.length}개, 위젯 3개</p><div class="duo2"><button class="btn alt" data-go="theme-${k}">구성 고르기</button><button class="btn alt" data-copy="maker-${b}">작가 링크 복사</button></div><p class="msg" id="cm" role="status"></p>` +
+    (ks.length > 1
+      ? hd('다른 테마', '') +
+        feed(
+          ks.filter((x) => x !== k),
+          { form: ['home', 'zoom', 'set'] },
+        )
+      : '')
+  );
+}
+const postHTML = (b) => {
+  const k = makerThemes(b)[0];
+  return (
+    top_('', 1) +
+    `<p class="sm mut" style="margin-bottom:12px">작가의 SNS 게시물 예시예요. 팬이 처음 보는 화면입니다.</p><div class="post"><div class="who">${av(b)}<span><strong>${esc(BY[b])}</strong><br><span class="sm mut">포토위젯과 협업한 콘텐츠예요</span></span></div>${slot(k, 'set')}<div class="tx"><p>새 테마 '${esc(T[k].n)}'가 나왔어요. 배경화면이랑 위젯, 아이콘까지 한 번에 받아 가세요.</p><button class="btn" data-via="${b}" style="margin-top:14px">프로필 링크 열기</button></div></div>`
+  );
+};
+const joinHTML = () => {
+  const d = store.get('jf', {});
+  return (
+    top_('', 1) +
+    `<h2 style="font-size:27px">내 그림으로<br>테마 만들기</h2><p class="mut" style="margin:8px 0 20px">그림 한 장을 올리면 배경화면, 위젯, 아이콘 색을 맞춰 드려요.</p><form id="jf"><label class="fld">활동명<input id="j-name" maxlength="16" autocomplete="off" value="${esc(d.name || '')}"></label><label class="fld">한 줄 소개<input id="j-bio" maxlength="30" autocomplete="off" value="${esc(d.bio || '')}"></label><label class="fld">테마 이름<input id="j-theme" maxlength="14" autocomplete="off" value="${esc(d.theme || '')}"></label><label class="pickart"><span id="j-pv">그림 고르기<br><span class="sm" style="font-weight:500">세로 그림이 가장 잘 맞아요 (JPG, PNG)</span></span><input type="file" id="j-file" accept="image/*"></label><h3 style="margin:24px 0 4px">함께 확인해요</h3>${['직접 그렸거나 사용할 권리가 있는 작품이에요.', '다른 회사의 캐릭터, 로고, 연예인 사진이 없어요.', '공개 기간, 수익 배분, 종료 조건은 계약서로 따로 정해요.'].map((x, i) => `<label class="chk"><input type="checkbox" id="j-c${i}"><span>${x}</span></label>`).join('')}<p class="msg" id="jm" role="alert"></p><button class="btn" type="submit">테마 미리보기 만들기</button></form><p class="sm mut" style="margin-top:12px">프로토타입이라 실제로 접수되지 않아요. 그림과 입력 내용은 이 기기에만 저장돼요.</p>`
+  );
+};
+let artImg = null;
+function joinWire() {
+  const D = () => ({
+    name: $('j-name').value.trim(),
+    bio: $('j-bio').value.trim(),
+    theme: $('j-theme').value.trim(),
+  });
+  $('jf').oninput = () => store.set('jf', D());
+  if (artImg) $('j-pv').replaceChildren(cv(300, 300, 1, (c) => cover(c, artImg, 0, 0, 300, 300)));
+  $('j-file').onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const u = URL.createObjectURL(f);
+    try {
+      const i = await loadImg(u),
+        k = Math.min(1, 1300 / Math.max(i.width, i.height));
+      artImg = cv(i.width, i.height, k, (c) => c.drawImage(i, 0, 0));
+      $('j-pv').replaceChildren(
+        cv(300, 300, 0.5, (c) => cover(c, artImg, 0, 0, 300, 300)),
+        '다른 그림으로 바꾸기',
+      );
+      $('jm').textContent = '';
+    } catch {
+      $('jm').textContent = '이 그림은 열 수 없어요. JPG나 PNG로 골라 주세요.';
+    }
+    URL.revokeObjectURL(u);
+  };
+  $('jf').onsubmit = (e) => {
+    e.preventDefault();
+    const d = D(),
+      no = !d.name
+        ? ['활동명을 적어 주세요.', 'j-name']
+        : !d.theme
+          ? ['테마 이름을 적어 주세요.', 'j-theme']
+          : !artImg
+            ? ['그림을 골라 주세요.', 'j-file']
+            : [0, 1, 2].some((i) => !$('j-c' + i).checked)
+              ? ['확인 항목을 모두 살펴봐 주세요.', 'j-c0']
+              : 0;
+    if (no) {
+      $('jm').textContent = no[0];
+      $(no[1]).focus();
+      return;
+    }
+    setMine(d, artImg);
+    store.set('mk', { ...d, art: artImg.toDataURL('image/jpeg', 0.82), ok: false });
+    log = log.filter((x) => x[1] !== 'me');
+    store.set('log', log);
+    delete done.me;
+    store.set('done', done);
+    delete ev[4];
+    store.set('ev', ev);
+    learn();
+    go('studio');
+  };
+}
+const STEPS = [
+  ['찾기', '직접 그린 작품이 있고 팬과 소통하는 작가를 찾아요.'],
+  ['제안', '전용 페이지, 수익 배분, 작업 지원을 안내해요.'],
+  ['계약', '권리, 기간, 독점 여부, 배분, 종료 조건을 정해요.'],
+  ['제작', '작가의 그림을 배경화면, 위젯, 아이콘 규격으로 바꿔요.'],
+  ['검수', '작가가 미리보기를 보고 최종 승인해요.'],
+  ['공개', '작가가 전용 링크를 올려요. 협업 사실도 함께 밝혀요.'],
+  ['정산', '방문, 받기, 팔로우와 예상 수익을 확인해요.'],
+  ['다음 작업', '반응을 보고 시즌 테마나 한정판을 정해요.'],
+];
+function studioHTML() {
+  const me = T.me && mine_(),
+    b = me ? 4 : 2,
+    E = ev[b] || [0, 0, 0],
+    x = (me ? [0, 0, 0] : EX[2]).map((v, i) => v + E[i]),
+    at_ = me ? (me.ok ? 5 : 4) : 6,
+    mx = Math.max(1, ...x),
+    pc = (a, c) => (c ? Math.round((a / c) * 100) + '%' : '-');
+  return (
+    top_('', 1) +
+    `<div class="maker" style="margin:0 0 16px">${av(b)}<span><strong style="font-size:20px">${esc(BY[b])} 스튜디오</strong><br><span class="sm mut">${me ? '내가 만든 작가 페이지' : '예시 작가의 화면'}</span></span><span></span></div>` +
+    (me
+      ? `<div class="pan"><h3>${me.ok ? '공개 중인 테마' : '미리보기를 확인해 주세요'}</h3><div style="display:grid;grid-template-columns:42% 1fr;gap:12px">${slot('me', 'full')}<div style="display:grid;gap:10px;align-content:start">${slot('me', 'photo')}${slot('me', 'icons')}</div></div><div style="height:14px"></div>${me.ok ? `<button class="btn" data-go="maker-4">내 작가 페이지 보기</button>` : `<button class="btn" id="okme">승인하고 공개하기</button><div style="height:8px"></div><button class="btn alt" data-go="join">그림 다시 고르기</button>`}</div>`
+      : '') +
+    `<div class="pan"><h3>링크로 들어온 팬</h3><div class="fun">${[
+      ['방문', x[0]],
+      ['받기', x[1]],
+      ['팔로우', x[2]],
+    ]
+      .map(
+        ([n, v]) =>
+          `<div><span>${n}</span><i style="width:${(v / mx) * 100}%"></i><b>${v.toLocaleString('ko-KR')}</b></div>`,
+      )
+      .join(
+        '',
+      )}</div><p style="margin-top:12px"><strong>방문한 팬의 ${pc(x[1], x[0])}가 테마를 받고, 받은 팬의 ${pc(x[2], x[1])}가 팔로우했어요.</strong></p><p class="sm mut">${me ? '이 기기에서 한 행동만 세요.' : '예시 숫자에 이 기기에서 한 행동이 더해져요.'}</p></div>
+ <div class="pan"><h3>작가 예상 수익</h3><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[30, 50, 70].map((v) => `<button data-sh="${v}" aria-pressed="${v === share}">${v}%</button>`).join('')}</div><p style="font-size:30px;font-weight:850">${Math.round((x[1] * 19 * share) / 100).toLocaleString('ko-KR')}원</p><p class="sm mut">받기 ${x[1].toLocaleString('ko-KR')}번 × 광고 1회 19원(가정) × 배분 ${share}%. 광고만으로는 크지 않아 구독이나 한정판 수익을 함께 나누는 조건이 필요해요.</p></div>
+ <div class="pan"><h3>협업 과정</h3><ol class="flow">${STEPS.map(([n, p], i) => `<li class="${i < at_ ? 'ok' : i === at_ ? 'now' : ''}"><span class="ck">${CK}</span><div><strong>${n}${i === at_ ? ' (지금)' : ''}</strong><p>${p}</p></div></li>`).join('')}</ol></div><button class="btn" data-copy="maker-${b}">작가 링크 복사</button><p class="msg" id="cm" role="status"></p><button class="btn alt" data-go="post-${b === 4 && !me.ok ? 2 : b}" style="background:var(--app)">팬이 보는 흐름 따라가기</button>`
+  );
+}
+function myHTML() {
+  const ks = owned(),
+    B = [...bms].filter((k) => T[k] && (k !== 'me' || mine_()?.ok)),
+    fs = [...fol].filter((b) => BY[b]);
+  return (
+    hdr('마이페이지') +
+    (I.ks.length
+      ? `<button class="ban" style="background:#f2807b;width:100%;margin-bottom:16px" data-go="recap"><span><h3>${I.type[0]}</h3><p>테마 ${I.ks.length}개, 위젯 ${I.widgets}개를 받았어요</p><em>2026 결산 보기</em></span><b id="yr" style="display:contents"></b></button>`
+      : '') +
+    tabs(['받은 테마', '북마크', '작가'], myTab, 'mt') +
+    (myTab === '받은 테마'
+      ? ks.length
+        ? ownedRow(ks)
+        : `<div class="empty" style="background:var(--soft)"><strong>아직 받은 테마가 없어요</strong><p class="mut">테마를 받으면 취향과 결산이 쌓여요.</p><button class="btn" data-go="gallery">갤러리 보기</button></div>`
+      : myTab === '북마크'
+        ? B.length
+          ? feed(B, { form: ['home', 'zoom', 'set'] })
+          : `<div class="empty" style="background:var(--soft)"><strong>저장한 테마가 없어요</strong><p class="mut">갤러리에서 책갈피를 눌러 모아 두세요.</p></div>`
+        : fs.length
+          ? `<div class="mks">${fs.map(mk).join('')}</div>`
+          : `<div class="empty" style="background:var(--soft)"><strong>팔로우한 작가가 없어요</strong><p class="mut">작가를 팔로우하면 새 테마를 먼저 볼 수 있어요.</p></div>`) +
+    `<button class="sw" role="switch" aria-checked="${useSample}" id="smp" style="background:var(--soft)"><span><strong>예시 1년 기록 사용</strong><br><span class="sm mut">끄면 이 기기에서 직접 받은 기록만으로 결산해요.</span></span><i></i></button>${hid.size ? `<button class="btn alt" id="unhide" style="margin-top:10px">숨긴 테마 ${hid.size}개 다시 보기</button>` : ''}<div class="duo2" style="margin-top:10px"><button class="btn alt" data-go="studio">작가 스튜디오</button><button class="btn alt" data-go="revenue">광고 수익 계산</button></div>`
+  );
+}
+
 function draw() {
   const h = location.hash.slice(1) || 'home',
-    m = $('main');
+    m = $('main'),
+    fresh = trail.drawn !== h;
+  trail.drawn = h;
   $('modal').replaceChildren();
   m.inert = false;
   $('story').replaceChildren();
   $('cta').innerHTML = '';
   m.style.paddingBottom = '';
   const th = h.startsWith('theme-') && T[h.slice(6)],
-    rc = h === 'recap' && I.ks.length;
-  m.classList.toggle('dots', /^(gallery|my|revenue)$/.test(h));
+    rc = h === 'recap' && I.ks.length,
+    [pg, pn] = h.split('-'),
+    b = +pn,
+    ok = /^\d$/.test(pn || '') && BY[b] && (b < 4 || mine_()?.ok);
+  m.classList.toggle('dots', /^(revenue|studio)$/.test(h));
+  m.classList.toggle('plain', /^(gallery|my|join)$/.test(h) || /^(maker|post)$/.test(pg));
   m.classList.toggle('list', !!th);
+  let bare = th || rc;
   if (th) {
     const k = h.slice(6),
       t = T[k],
       P = PARTS(t);
-    if (cur !== k) {
+    if (cur !== k || fresh) {
       cur = k;
       sel = new Set(P.map((p) => p[0]));
     }
     m.innerHTML =
       top_('', 1) +
-      `<div class="show"><div id="pv" style="display:contents"></div></div><h2 style="font-size:25px;margin-top:24px">${t.n}</h2><p class="mut">${t.d}</p>${t.mine ? '' : `<div class="maker"><span class="av">${BY[t.by][0]}</span><span><strong>${BY[t.by]}</strong><br><span class="sm mut">예시 작가</span></span><button data-fol="${t.by}" aria-pressed="${fol.has(t.by)}">${fol.has(t.by) ? '팔로잉' : '팔로우'}</button></div>`}<div class="sec"><h3>테마 구성</h3><span class="sm mut" id="n"></span></div>` +
+      `<div class="show"><div id="pv" style="display:contents"></div></div><h2 style="font-size:25px;margin-top:24px">${esc(t.n)}</h2><p class="mut">${esc(t.d)}</p>${t.mine ? '' : `<div class="maker"><button data-go="maker-${t.by}" aria-label="${esc(BY[t.by])} 작가 페이지" style="padding:0;background:none">${av(t.by)}</button><span><strong>${esc(BY[t.by])}</strong><br><span class="sm mut">${t.me ? '내 작품' : '예시 작가'}</span></span><button data-fol="${t.by}" aria-pressed="${fol.has(t.by)}">${fol.has(t.by) ? '팔로잉' : '팔로우'}</button></div>`}<div class="sec"><h3>테마 구성</h3><span class="sm mut" id="n"></span></div>` +
       P.map(
         (p) =>
           `<button class="row" role="checkbox" id="p-${p[0]}" data-part="${p[0]}" aria-checked="${sel.has(p[0])}"><span class="pic"></span><span><strong>${p[1]}</strong><br><span class="sm mut">${(got[k] || []).includes(p[0]) ? '받음' : p[2]}</span></span><span class="ck">${CK}</span></button>`,
       ).join('') +
       (t.mine
         ? ''
-        : `<div class="hd" style="padding-inline:0"><h3>비슷한 분위기</h3></div>${feed(
+        : hd('비슷한 분위기', '') +
+          feed(
             all()
               .filter((x) => x !== k && !hid.has(x))
               .map((x) => [T[x].tag.filter((g) => t.tag.includes(g)).length * 2 + (T[x].by === t.by), x])
-              .sort((a, b) => b[0] - a[0])
+              .sort((a, c) => c[0] - a[0])
               .slice(0, 8)
               .map((x) => x[1]),
             { form: ['zoom', 'home', 'set', 'photo', 'home', 'zoom'] },
-          )}`);
+          ));
     P.forEach((p) =>
       mount(
         `#p-${p[0]} .pic`,
@@ -1827,64 +2179,115 @@ function draw() {
   } else if (rc) {
     m.innerHTML = '';
     story();
-  } else if (h === 'gallery')
+  } else if (h === 'gallery') {
     m.innerHTML =
-      top_('갤러리') +
-      `<div class="seg">${Object.keys(GAL)
-        .map((f) => `<button data-f="${f}" aria-pressed="${f === filter}">${f}</button>`)
-        .join('')}</div>` +
-      GAL[filter]();
-  else if (h === 'my') {
-    const ks = owned();
-    m.innerHTML =
-      top_('마이') +
-      (I.ks.length
-        ? `<div class="bento">${pin('mine', 'card', 'tile w2 r2', '2026 폰꾸 결산')}<div class="stat"><b>${I.ks.length}</b>받은 테마</div><div class="stat"><b>${I.widgets}</b>받은 위젯</div></div><h3 style="margin:28px 0 14px">받은 테마, 광고 없이 다시 쓰기</h3>${ownedRow(ks)}`
-        : `<div class="empty"><strong>아직 받은 테마가 없어요</strong><p class="mut">테마를 받으면 취향과 결산이 여기에 쌓여요.</p><button class="btn" data-go="gallery">갤러리 보기</button></div>`) +
-      `<button class="sw" role="switch" aria-checked="${useSample}" id="smp"><span><strong>예시 1년 기록 사용</strong><br><span class="sm mut">끄면 이 기기에서 직접 받은 기록만으로 결산해요.</span></span><i></i></button>` +
-      (hid.size
-        ? `<button class="btn alt" id="unhide" style="margin-top:12px;background:var(--app)">숨긴 테마 ${hid.size}개 다시 보기</button>`
-        : '') +
-      `<button class="btn alt" data-go="revenue" style="margin-top:12px;background:var(--app)">기획 노트: 광고 수익 계산</button>`;
-  } else if (h === 'revenue') {
+      hdr('갤러리', 0) +
+      `<label class="fld" style="margin-bottom:4px"><input id="q" type="search" placeholder="테마, 분위기, 작가 찾기" aria-label="테마 찾기" value="${esc(qy)}" style="margin-top:0;border-radius:26px;background:var(--soft)"></label>` +
+      tabs(Object.keys(GAL), filter, 'f') +
+      `<div class="chips" style="padding-inline:0;margin-bottom:8px">${['전체', ...Object.keys(TYPE)].map((g) => `<button data-gt="${g}" aria-pressed="${g === gt}">${g}</button>`).join('')}</div><div id="res"></div>`;
+    results();
+    $('q').oninput = (e) => {
+      qy = e.target.value.trim();
+      results();
+    };
+  } else if (h === 'my') m.innerHTML = myHTML();
+  else if (h === 'revenue') {
     m.innerHTML = calcHTML;
     calc();
-  } else {
-    const r = recs(),
-      o = owned()
-        .filter((k) => k !== 'mine')
-        .slice(0, 3),
-      tg = [...new Set([...Object.keys(I.fq).sort((a, b) => I.fq[b] - I.fq[a]), ...Object.keys(TYPE)])];
-    m.innerHTML =
-      top_('포토위젯') +
-      (I.ks.length
-        ? `<button class="year" data-go="recap" aria-label="2026 폰꾸 결산 시작하기"><b id="yr" style="display:contents"></b><span><strong>올해 테마 ${I.ks.length}개로<br>나를 꾸몄어요</strong><i>${SVG('M5 12h14M13 6l6 6-6 6', 26)}</i></span></button>`
-        : `<div class="empty" style="background:var(--sky)"><h3 style="font-size:24px">첫 테마를 받으면<br>2026 결산이 시작돼요</h3><p class="mut">받은 테마와 위젯이 기록으로 쌓여요.</p></div>`) +
-      `<div class="hd"><h3>내 취향에 맞춘 다음 테마</h3><p class="sm mut">좋아하는 분위기를 누르면 순서가 바로 바뀌어요.</p></div><div class="chips" role="group" aria-label="취향 고르기">${tg.map((g) => `<button data-tag="${g}" aria-pressed="${pref.has(g)}">${g}</button>`).join('')}</div>` +
-      (r.length
-        ? feed(r.slice(0, 10), { why: 1, cta: 1 })
-        : `<p class="mut" style="padding:20px 8px">보여 줄 새 테마가 없어요. 마이에서 숨긴 테마를 다시 볼 수 있어요.</p>`) +
-      (o.length
-        ? `<div class="hd"><h3>오랜만에 다시 꾸미기</h3><p class="sm mut">이미 받은 테마라 광고 없이 쓸 수 있어요.</p></div><div style="padding:0 6px">${ownedRow(o)}</div>`
-        : '') +
-      (r.length > 10
-        ? `<div class="hd"><h3>더 둘러보기</h3></div>${feed(r.slice(10), { cta: 1, st: 3 })}`
-        : '');
-    if (I.ks.length) mount('#yr', cv(1080, 1130, 0.75, year));
-  }
+  } else if (h === 'join') {
+    bare = 1;
+    m.innerHTML = joinHTML();
+    joinWire();
+  } else if (h === 'studio') {
+    m.innerHTML = studioHTML();
+    const o = $('okme');
+    if (o)
+      o.onclick = () => {
+        store.set('mk', { ...mine_(), ok: true });
+        draw();
+        m.scrollTop = 0;
+      };
+  } else if (pg === 'maker' && ok) {
+    bare = 1;
+    if (fresh) hit(b, 0);
+    m.innerHTML = makerHTML(b);
+    const ks = makerThemes(b);
+    const k = ks.find((x) => !got[x]) || ks[0],
+      own = PARTS(T[k]).every((p) => (got[k] || []).includes(p[0]));
+    mount(
+      '#mp',
+      cv(W, H, 0.4, (c) => home(c, T[k])),
+    );
+    m.style.paddingBottom = '150px';
+    $('cta').innerHTML =
+      `<div class="cta"><p>${own ? '이미 받은 테마예요' : `<strong>${esc(T[k].n)}</strong> 구성품 5개`}</p><button class="btn" data-quick="${k}">${own ? '광고 없이 다시 쓰기' : '광고 1번 보고 전부 받기'}</button></div>`;
+  } else if (pg === 'post' && ok) {
+    bare = 1;
+    m.innerHTML = postHTML(b);
+  } else m.innerHTML = homeHTML();
+  if ($('yr')) mount('#yr', cv(1080, 1130, 0.4, year));
   if (!rc) fill();
-  const on = h === 'revenue' ? 'my' : /^(gallery|my)$/.test(h) ? h : 'home';
-  $('nav').style.display = th || rc ? 'none' : '';
+  const on = /^(my|revenue|studio)$/.test(h) ? 'my' : h === 'gallery' ? h : 'home';
+  $('nav').style.display = bare ? 'none' : '';
   $('nav').innerHTML = [
     ['home', '홈', 'M4 11l8-7 8 7v9H4z'],
-    ['gallery', '갤러리', 'M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z'],
-    ['my', '마이', 'M12 4a4 4 0 1 0 .01 0zM4 21c0-4 4-6 8-6s8 2 8 6z'],
+    ['gallery', '갤러리', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+    ['my', '마이페이지', 'M12 4a4 4 0 1 0 .01 0zM4 21c0-4 4-6 8-6s8 2 8 6z'],
   ]
     .map(
       ([k, n, p]) =>
-        `<button data-go="${k}" aria-label="${n}" title="${n}" ${k === on ? 'aria-current="page"' : ''}>${SVG(p, 27)}</button>`,
+        `<button data-go="${k}" ${k === on ? 'aria-current="page"' : ''}>${SVG(p, 22)}${n}</button>`,
     )
     .join('');
+}
+/* 구성 화면을 거치지 않고 바로 한 번에 받기 */
+function quick(k) {
+  cur = k;
+  sel = new Set(PARTS(T[k]).map((p) => p[0]));
+  [...sel].every((p) => (got[k] || []).includes(p)) ? sheet(k) : ad(k);
+}
+const again = () => {
+  const y = $('main').scrollTop;
+  draw();
+  $('main').scrollTop = y;
+};
+function tap(b, d) {
+  if (d.gal) {
+    filter = d.gal;
+    gt = '전체';
+    qy = '';
+    go('gallery');
+  } else if ('find' in d) {
+    go('gallery');
+    setTimeout(() => $('q')?.focus(), 80);
+  } else if (d.ht) {
+    homeTab = d.ht;
+    again();
+  } else if (d.mt) {
+    myTab = d.mt;
+    again();
+  } else if (d.gt) {
+    gt = d.gt;
+    again();
+  } else if (d.bm) {
+    bms.has(d.bm) ? bms.delete(d.bm) : bms.add(d.bm);
+    store.set('bm', [...bms]);
+    document
+      .querySelectorAll(`[data-bm="${d.bm}"]`)
+      .forEach((e) => e.setAttribute('aria-pressed', bms.has(d.bm)));
+  } else if (d.quick) quick(d.quick);
+  else if (d.copy)
+    copy(site() + '#' + d.copy, (s) => {
+      if ($('cm')) $('cm').textContent = s;
+    });
+  else if (d.via) {
+    viaLink = true;
+    go('maker-' + d.via);
+  } else if (d.sh) {
+    share = +d.sh;
+    again();
+  } else return false;
+  return true;
 }
 const CV = { n: 10000, e: 19000, a: 1.4, p: 70, b: 1 };
 const calcHTML =
@@ -1936,13 +2339,13 @@ function calc() {
   up();
 }
 const follow = (b) => {
-  fol.has(b) ? fol.delete(b) : fol.add(b);
+  fol.has(b) ? fol.delete(b) : (fol.add(b), hit(b, 2));
   store.set('fol', [...fol]);
 };
 function more(k) {
   const t = T[k];
   open_(
-    `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t.n} 더보기"><h2>${t.n}</h2><p class="mut" style="margin-bottom:14px">${BY[t.by]}, ${t.tag.join(', ')}</p><button class="btn alt" id="mm">'${t.tag[0]}' 분위기 더 보기</button><button class="btn alt" id="mf" style="margin-top:8px">${BY[t.by]} ${fol.has(t.by) ? '팔로우 취소' : '팔로우'}</button><button class="btn alt" id="mh" style="margin-top:8px">이 테마 숨기기</button><button class="btn" id="mx" style="margin-top:16px">닫기</button></div></div>`,
+    `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.n)} 더보기"><h2>${esc(t.n)}</h2><p class="mut" style="margin-bottom:14px">${esc(BY[t.by])}, ${t.tag.join(', ')}</p><button class="btn alt" id="mm">'${t.tag[0]}' 분위기 더 보기</button><button class="btn alt" id="mf" style="margin-top:8px">${esc(BY[t.by])} ${fol.has(t.by) ? '팔로우 취소' : '팔로우'}</button><button class="btn alt" id="mh" style="margin-top:8px">이 테마 숨기기</button><button class="btn" id="mx" style="margin-top:16px">닫기</button></div></div>`,
   );
   const end = () => {
     const y = $('main').scrollTop;
@@ -1974,10 +2377,10 @@ function story() {
   $('story').innerHTML =
     `<div class="prog">${'<i></i>'.repeat(5)}</div><button class="round sx" data-go="home" aria-label="결산 닫기">${SVG('M6 6l12 12M18 6L6 18')}</button><div class="story" id="st" tabindex="0" aria-label="2026 폰꾸 결산, 5장" style="color:#22252b">
  <section class="pg" style="background:#f2807b"><b id="s0" style="display:contents"></b><h2>나의 폰꾸 결산</h2><p>올해 포토위젯에서 받은 테마와 위젯을 모았어요.</p>${useSample ? '<p style="font-size:14px">예시 사용자의 기록에, 이 기기에서 받은 테마가 더해져요.</p>' : ''}</section>
- <section class="pg" style="background:#ffdc4a"><p>올해 내 폰에 담은 테마</p><h2 class="big">${I.ks.length}개</h2><div class="bars">${I.parts.map(([p, n]) => `<div><span>${PN[p]}</span><i style="width:${(n / I.parts[0][1]) * 100}%"></i><b>${n}</b></div>`).join('')}</div><p><strong>가장 많이 받은 건 ${PN[I.parts[0][0]]}. 위젯은 모두 ${I.widgets}개예요.</strong></p></section>
+ <section class="pg" style="background:#ffdc4a"><p>올해 내 폰에 담은 테마</p><h2 class="big">${I.ks.length}개</h2><div class="bars">${I.parts.map(([p, n]) => `<div><span>${PN[p]}</span><i style="width:${(n / I.parts[0][1]) * 100}%"></i><b>${n}</b></div>`).join('')}</div><p><strong>가장 많이 받은 건 ${PN[I.parts[0][0]]}. 위젯은 모두 ${I.widgets}개예요.</strong></p><p>가장 자주 만난 작가는 <strong>${esc(BY[I.fav])}</strong>예요.</p></section>
  <section class="pg" style="background:#d6f0cf"><h2>12개월 중 ${busy}번,<br>새로 갈아입었어요</h2><div class="yr">${I.months.map((m, i) => `<div><b data-m="${m.at(-1) || ''}"></b><span>${i + 1}월</span></div>`).join('')}</div></section>
  <section class="pg" style="background:#ffc9d3"><p>그래서 나는</p><h2 style="font-size:clamp(40px,12vw,54px)">${I.type[0]}</h2><p>${I.type[1]}</p><b id="s2" style="display:contents"></b><p><strong>받은 테마 ${I.ks.length}개 중 ${tagged.length}개가 '${I.top}' 분위기였어요.</strong></p></section>
- <section class="pg" style="background:linear-gradient(140deg,#ffd9df,#ffefab 55%,#c9f3ca)">${r ? `<p>${why(r)}</p><h2 style="font-size:34px">다음 테마는<br>${mt.n} 어때요?</h2><div style="display:grid;place-items:center"><div id="s5" class="phone" style="width:41%"></div></div><button class="btn" data-go="theme-${r}">광고 1번으로 전부 받기</button>` : '<h2>모든 테마를 모았어요</h2>'}<button class="btn alt" data-go="theme-mine">내 기록으로 만든 '나의 2026' 테마</button><button class="btn alt" id="sv">결산 카드 저장</button><p class="msg" id="sm2" role="status"></p></section></div>
+ <section class="pg" style="background:linear-gradient(140deg,#ffd9df,#ffefab 55%,#c9f3ca)">${r ? `<p>${why(r)}</p><h2 style="font-size:34px">다음 테마는<br>${esc(mt.n)} 어때요?</h2><div style="display:grid;place-items:center"><div id="s5" class="phone" style="width:41%"></div></div><button class="btn" data-go="theme-${r}">광고 1번으로 전부 받기</button>` : '<h2>모든 테마를 모았어요</h2>'}<button class="btn alt" data-go="theme-mine">내 기록으로 만든 '나의 2026' 테마</button><div class="duo2"><button class="btn alt" id="sv">결산 카드 저장</button><button class="btn alt" id="ask">친구에게 묻기</button></div><p class="msg" id="sm2" role="status"></p></section></div>
  <div class="ar"><button class="round" id="pr" aria-label="이전 장">${BACK}</button><button class="round" id="nx" aria-label="다음 장">${SVG('M9 5l7 7-7 7')}</button></div>`;
   mount('#s0', cv(1080, 1130, 0.7, year));
   document.querySelectorAll('[data-m]').forEach((e) => {
@@ -2034,6 +2437,10 @@ function story() {
     else return;
     e.preventDefault();
   };
+  $('ask').onclick = () =>
+    copy(`나는 ${I.type[0]}! 너의 폰꾸 유형은? ${site()}`, (x) => {
+      $('sm2').textContent = x === '링크를 복사했어요.' ? '물어볼 말과 링크를 복사했어요.' : x;
+    });
   $('sv').onclick = async () => {
     const say = (x) => {
       if ($('sm2')) $('sm2').textContent = x;
@@ -2052,8 +2459,10 @@ function story() {
 function part() {
   const t = T[cur],
     n = sel.size,
-    need = [...sel].filter((k) => !(got[cur] || []).includes(k)).length;
-  mount(
+    left = [...sel].filter((k) => !(got[cur] || []).includes(k)),
+    need = left.length,
+    ads = need + left.includes('icons');
+  /* 아이콘은 받을 때 1번, 설치할 때 1번 */ mount(
     '#pv',
     cv(W, H, 0.4, (c) => home(c, t, { sel })),
   );
@@ -2062,7 +2471,7 @@ function part() {
     .forEach((e) => e.setAttribute('aria-checked', sel.has(e.dataset.part)));
   $('n').textContent = `${n}개 선택`;
   $('cta').innerHTML =
-    `<div class="cta"><p>${!n ? '받을 구성을 골라 주세요' : !need ? '이미 받은 구성이에요' : need > 1 ? `<s>하나씩 받으면 광고 ${need}번</s> &nbsp;<strong>한 번에 받으면 1번</strong>` : '광고 1번으로 받아요'}</p><button class="btn" id="get" ${n ? '' : 'disabled'}>${n && !need ? '광고 없이 다시 쓰기' : `광고 1번 보고 ${need === 5 ? '전부' : need + '개'} 받기`}</button></div>`;
+    `<div class="cta"><p>${!n ? '받을 구성을 골라 주세요' : !need ? '이미 받은 구성이에요' : ads > 1 ? `<s>하나씩 받으면 광고 ${ads}번</s> &nbsp;<strong>한 번에 받으면 1번</strong>` : '광고 1번으로 받아요'}</p><button class="btn" id="get" ${n ? '' : 'disabled'}>${n && !need ? '광고 없이 다시 쓰기' : `광고 1번 보고 ${need === 5 ? '전부' : need + '개'} 받기`}</button></div>`;
   $('get').onclick = () => (need ? ad(cur) : sheet(cur));
 }
 
@@ -2073,9 +2482,12 @@ const close = () => {
   $('modal').replaceChildren();
   $('main').inert = false;
   $('cta').inert = false;
-  last?.focus?.();
-  if (location.hash === '#my') draw();
-  else if (location.hash.startsWith('#theme-')) part();
+  if (location.hash !== '#recap') {
+    const y = $('main').scrollTop;
+    draw();
+    $('main').scrollTop = y;
+  }
+  $('main').focus({ preventScroll: true });
 };
 const open_ = (h) => {
   last = document.activeElement;
@@ -2154,7 +2566,7 @@ function profile(k) {
   }).join('');
   return new Blob(
     [
-      `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>PayloadContent</key><array>${it}</array>${x('PayloadDisplayName', t.n + ' 아이콘팩')}${x('PayloadDescription', '홈 화면에 아이콘 바로가기만 추가합니다. 프로필을 지우면 함께 사라집니다.')}${x('PayloadType', 'Configuration')}${x('PayloadIdentifier', id)}${x('PayloadUUID', uid())}<key>PayloadVersion</key><integer>1</integer></dict></plist>`,
+      `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>PayloadContent</key><array>${it}</array>${x('PayloadDisplayName', esc(t.n) + ' 아이콘팩')}${x('PayloadDescription', '홈 화면에 아이콘 바로가기만 추가합니다. 프로필을 지우면 함께 사라집니다.')}${x('PayloadType', 'Configuration')}${x('PayloadIdentifier', id)}${x('PayloadUUID', uid())}<key>PayloadVersion</key><integer>1</integer></dict></plist>`,
     ],
     { type: 'application/x-apple-aspen-config' },
   );
@@ -2210,7 +2622,7 @@ function sheet(k) {
     ],
   };
   open_(
-    `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${t.n} 적용하기"><h2>${d.size === st.length ? '적용을 마쳤어요' : '광고는 끝, 이제 적용만'}</h2><p class="mut">${t.n}. 설정 앱에 다녀와도 진행 상황이 남아 있어요.</p><button class="btn" id="all" style="margin-top:16px">전체 파일 한 번에 받기 (.zip)</button><p class="msg" id="sm" role="status"></p>${st.map((s) => `<div class="step ${d.has(s) ? 'ok' : ''}"><span class="ck">${CK}</span><div><strong>${TX[s][0]}</strong><p>${TX[s][1]}</p><button class="go" data-s="${s}">${d.has(s) && (s === 'wall' || s === 'widget') ? '완료 취소' : TX[s][2]}</button>${s === 'icons' ? `<details><summary>설치 방법과 안 될 때</summary><ol><li>버튼을 누르고 [허용]을 눌러요.</li><li>8분 안에 설정 앱을 열고 [프로필이 다운로드됨]을 눌러요. 8분이 지나면 파일이 사라져요.</li><li>오른쪽 위 [설치]를 누르고 화면 안내를 따라가요.</li><li>홈 화면에 아이콘이 한꺼번에 생겨요. 원래 앱은 지우지 말고 [홈 화면에서 제거]만 하세요.</li></ol><p>설치가 막히면 '도난당한 기기 보호'가 켜져 있을 수 있어요. 집처럼 자주 가는 곳에서 다시 해 보세요.</p><p>되돌리기: 설정, 일반, VPN 및 기기 관리에서 프로필을 지우면 아이콘도 함께 사라져요.</p></details>` : ''}</div></div>`).join('')}<button class="btn alt" id="x" style="margin-top:16px">닫기</button></div></div>`,
+    `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.n)} 적용하기"><h2>${d.size === st.length ? '적용을 마쳤어요' : '광고는 끝, 이제 적용만'}</h2><p class="mut">${esc(t.n)}. 설정 앱에 다녀와도 진행 상황이 남아 있어요.</p><button class="btn" id="all" style="margin-top:16px">전체 파일 한 번에 받기 (.zip)</button><p class="msg" id="sm" role="status"></p>${st.map((s) => `<div class="step ${d.has(s) ? 'ok' : ''}"><span class="ck">${CK}</span><div><strong>${TX[s][0]}</strong><p>${TX[s][1]}</p><button class="go" data-s="${s}">${d.has(s) && (s === 'wall' || s === 'widget') ? '완료 취소' : TX[s][2]}</button>${s === 'icons' ? `<details><summary>설치 방법과 안 될 때</summary><ol><li>버튼을 누르고 [허용]을 눌러요.</li><li>8분 안에 설정 앱을 열고 [프로필이 다운로드됨]을 눌러요. 8분이 지나면 파일이 사라져요.</li><li>오른쪽 위 [설치]를 누르고 화면 안내를 따라가요.</li><li>홈 화면에 아이콘이 한꺼번에 생겨요. 원래 앱은 지우지 말고 [홈 화면에서 제거]만 하세요.</li></ol><p>설치가 막히면 '도난당한 기기 보호'가 켜져 있을 수 있어요. 집처럼 자주 가는 곳에서 다시 해 보세요.</p><p>되돌리기: 설정, 일반, VPN 및 기기 관리에서 프로필을 지우면 아이콘도 함께 사라져요.</p></details>` : ''}</div></div>`).join('')}<button class="btn alt" id="x" style="margin-top:16px">닫기</button></div></div>`,
   );
   const say = (s) => {
       if ($('sm')) $('sm').textContent = s;
@@ -2228,7 +2640,7 @@ function sheet(k) {
     e.target.disabled = true;
     say('파일을 묶는 중이에요.');
     try {
-      await save(`${t.n.replace(/ /g, '_')}_테마.zip`, await zip(k));
+      await save(`${t.n.replace(/[^\p{L}\p{N}]+/gu, '_')}_테마.zip`, await zip(k));
       say('파일을 보냈어요. 저장 위치를 확인해 주세요.');
     } catch (x) {
       say(
@@ -2278,7 +2690,11 @@ $('app').addEventListener('click', (e) => {
   if (!b) return;
   const d = b.dataset;
   if (d.go) go(d.go);
-  else if ('back' in d) go(location.hash === '#revenue' ? 'my' : cur === 'mine' ? 'recap' : 'home');
+  else if ('back' in d) {
+    trail.pop();
+    goingBack = true;
+    go(trail.at(-1) || 'home');
+  } else if (tap(b, d));
   else if (d.f) {
     filter = d.f;
     draw();
@@ -2286,9 +2702,7 @@ $('app').addEventListener('click', (e) => {
   } else if (d.more) more(d.more);
   else if (d.fol) {
     follow(+d.fol);
-    const y = $('main').scrollTop;
-    draw();
-    $('main').scrollTop = y;
+    again();
     document.querySelector('[data-fol]').focus({ preventScroll: true });
   } else if (b.id === 'unhide') {
     hid.clear();
@@ -2318,12 +2732,21 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('modal').firstChild) close();
 });
 addEventListener('hashchange', () => {
+  const h = location.hash.slice(1) || 'home';
+  if (!goingBack) trail.push(h);
+  goingBack = false;
+  if (!/^(maker|theme|post)-/.test(h)) viaLink = false;
   clearInterval(timer);
   $('cta').inert = false;
   draw();
   $('main').scrollTop = 0;
 });
 (async () => {
+  const d = mine_();
+  if (d)
+    try {
+      setMine(d, await loadImg(d.art));
+    } catch {}
   learn();
   draw();
   try {
