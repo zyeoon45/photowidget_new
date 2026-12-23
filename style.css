@@ -2168,6 +2168,92 @@ main {
   margin-top: auto !important;
   padding-bottom: 40px;
 }
+.mx {
+  background: var(--soft);
+  border-radius: 22px;
+  padding: 22px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 10px;
+  align-items: center;
+}
+.mx strong {
+  font-size: 18px;
+}
+.mx em {
+  grid-area: 1/2;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--tint);
+  color: var(--deep);
+  border-radius: 12px;
+  padding: 4px 10px;
+  opacity: 0;
+  transition: 0.4s;
+}
+.mx.go em {
+  opacity: 1;
+}
+.mx > div {
+  grid-column: 1/-1;
+  height: 26px;
+  border-radius: 13px;
+  background: light-dark(#e6e7ec, #3a3d46);
+  overflow: hidden;
+}
+.mx i {
+  display: block;
+  height: 100%;
+  width: 26%;
+  border-radius: 13px;
+  background: var(--coral);
+  transition: width 0.9s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+.mx.go i {
+  width: 82%;
+}
+.mx.dnn i {
+  width: 100%;
+  background: light-dark(#22252b, #f4f4f6);
+}
+.mx.dnn.go i {
+  width: 16.6%;
+}
+.mx small {
+  grid-column: 1/-1;
+  font-size: 14px;
+  color: var(--mut);
+}
+.ev .x {
+  text-align: center;
+  font-size: 20px;
+  line-height: 1;
+  margin: -4px 0;
+  color: var(--mut);
+}
+.nx {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.nx .tm {
+  aspect-ratio: 9/14;
+  border-radius: 16px;
+}
+.nx .tm canvas {
+  object-position: top;
+}
+.nx strong {
+  display: block;
+  font-size: 20px !important;
+}
+.nx p {
+  font-size: 14px;
+  color: var(--mut);
+  margin-top: 3px;
+}
 .ppl {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
