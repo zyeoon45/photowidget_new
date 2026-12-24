@@ -1606,7 +1606,10 @@ const mount = (sl, e) => {
 };
 const go = (h) => {
   if (location.hash === '#' + h) draw();
-  else location.hash = h;
+  else {
+    byApp = true;
+    location.hash = h;
+  }
 };
 const ART = {
   home: (t) =>
@@ -1791,6 +1794,10 @@ let ev = store.get('ev', {}),
   qy = '',
   trail = [location.hash.slice(1) || 'home'],
   goingBack = false,
+  byApp = false,
+  /* 결산에서 마지막으로 보던 장과 스크롤. 뒤로 돌아올 때만 이어서 보여준다 */
+  recapPos = [0, 0],
+  resume = false,
   share = 50;
 const hit = (b, i) => {
   (ev[b] ??= [0, 0, 0])[i]++;
@@ -2441,8 +2448,16 @@ function story() {
       $('pr').disabled = !n;
       $('nx').disabled = n === 4;
       [...s.children].forEach((e, i) => (e.inert = i !== n));
+      recapPos = [n, s.children[n].scrollTop];
     };
+  if (resume) {
+    const [i, y] = recapPos;
+    s.scrollTo({ left: i * s.clientWidth, behavior: 'instant' });
+    s.children[i].scrollTop = y;
+  } else recapPos = [0, 0];
+  resume = false;
   s.onscroll = up;
+  [...s.children].forEach((e) => (e.onscroll = () => e.inert || (recapPos[1] = e.scrollTop)));
   up();
   $('pr').onclick = () => mv(-1);
   $('nx').onclick = () => mv(1);
@@ -2915,8 +2930,14 @@ $('main').addEventListener('scroll', () => $('stb').classList.toggle('sc', $('ma
 });
 addEventListener('hashchange', () => {
   const h = location.hash.slice(1) || 'home';
+  /* 앱의 뒤로 버튼뿐 아니라 브라우저의 뒤로 가기도 되돌아온 것으로 본다 */
+  if (!goingBack && !byApp && trail.at(-2) === h) {
+    trail.pop();
+    goingBack = true;
+  }
   if (!goingBack) trail.push(h);
-  goingBack = false;
+  resume = goingBack && h === 'recap';
+  goingBack = byApp = false;
   if (!/^(maker|theme|post)-/.test(h)) viaLink = false;
   clearInterval(timer);
   $('cta').inert = false;
