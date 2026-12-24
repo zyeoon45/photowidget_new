@@ -2723,12 +2723,16 @@ function sheet(k, pick) {
       ? vd + txt
       : `<details><summary>설치 방법 다시 보기 (20초 영상)</summary>${vd}</details>`;
   const help = `<details><summary>안 되거나 되돌리고 싶을 때</summary><p>설치 버튼이 막히면 '도난당한 기기 보호'가 켜져 있을 수 있어요. 집처럼 자주 가는 곳에서 다시 해 보세요.</p><p>원래 앱은 지우지 말고 [홈 화면에서 제거]만 하세요.</p><p>되돌리기: 설정, 일반, VPN 및 기기 관리에서 프로필을 지우면 아이콘도 함께 사라져요.</p></details>`;
+  /* 시연 중에는 숨긴다. 설치 파일을 받은 뒤 설정 앱으로 넘어가는 버튼 */
+  const toSet = store.mem
+    ? ''
+    : '<button class="btn alt" data-set>설정으로 바로가기</button><p class="sm mut">설치 파일을 받은 뒤 눌러요. 설정 맨 위의 [프로필이 다운로드됨]을 누르면 돼요.</p>';
   const rc = recs()[0];
   const body = fin
     ? `<p>홈 화면을 확인해 보세요. 이 테마는 언제든 광고 없이 다시 받을 수 있어요.</p><label class="sea"><input type="checkbox" id="sea" ${store.get('sea', false) ? 'checked' : ''}><span><strong>계절이 바뀌면 새 테마 알림 받기</strong><small>시연용이라 실제 알림은 가지 않아요.</small></span></label>${rc ? `<button class="btn" data-next="${rc}">다음 테마 보기: ${esc(T[rc].n)}</button>` : ''}`
     : wait
-      ? `<p>설정에서 [설치]까지 마쳐 주세요. 막히면 돌아와서 영상 아래 번호를 눌러 보세요.</p>${guide}<button class="btn" data-s="icok">홈 화면에 아이콘이 생겼어요</button><button class="btn alt" data-s="icons">다시 열기 (광고 없음)</button>${help}`
-      : `<p>${TX[at][2]}</p>${at === 'icons' ? guide + '<p class="sm mut">아이폰 Safari에서 열어 주세요. 화면 문구는 iOS 버전에 따라 조금 다를 수 있어요.</p>' : ''}<button class="btn" data-s="${at}">${TX[at][1]}</button>${at === 'icons' ? help : ''}`;
+      ? `<p>설정에서 [설치]까지 마쳐 주세요. 막히면 돌아와서 영상 아래 번호를 눌러 보세요.</p>${guide}${toSet}<button class="btn" data-s="icok">홈 화면에 아이콘이 생겼어요</button><button class="btn alt" data-s="icons">다시 열기 (광고 없음)</button>${help}`
+      : `<p>${TX[at][2]}</p>${at === 'icons' ? guide + '<p class="sm mut">아이폰 Safari에서 열어 주세요. 화면 문구는 iOS 버전에 따라 조금 다를 수 있어요.</p>' : ''}<button class="btn" data-s="${at}">${TX[at][1]}</button>${at === 'icons' ? toSet + help : ''}`;
   open_(
     `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.n)} 적용하기"><p class="mut sm">${esc(t.n)}</p><h2>${fin ? '적용을 마쳤어요' : `${st.indexOf(at) + 1}. ${TX[at][0]}`}</h2><div class="wz" style="grid-template-columns:repeat(${st.length},1fr)">${st.map((s) => `<button data-p="${s}" class="${d.has(s) ? 'ok' : ''}" ${s === at ? 'aria-current="step"' : ''} aria-label="${TX[s][0]}${d.has(s) ? ', 완료' : ''}"><i></i><span>${d.has(s) ? '✓ ' : ''}${TX[s][0]}</span></button>`).join('')}</div><div class="now">${body}</div><p class="msg" id="sm" role="status"></p><button class="go2" id="all">파일로 한꺼번에 받기 (.zip)</button><button class="btn alt" id="x">닫기</button></div></div>`,
   );
@@ -2788,6 +2792,20 @@ function sheet(k, pick) {
         } catch {
           say('이 브라우저에서는 작은 창을 띄울 수 없어요. 영상을 먼저 보고 진행해 주세요.');
         }
+      }),
+  );
+  document.querySelectorAll('[data-set]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (inFrame || !/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+          say('아이폰 Safari에서 열면 설정 앱으로 이동해요.');
+          return;
+        }
+        /* 웹에서 설정 앱을 여는 공식 방법이 없어, 안 열릴 때의 안내를 함께 둔다 */
+        setTimeout(() => {
+          if (!document.hidden) say('설정이 열리지 않으면 홈 화면에서 설정 앱을 직접 열어 주세요.');
+        }, 1500);
+        location.href = 'App-prefs:';
       }),
   );
   document.querySelectorAll('[data-next]').forEach(
