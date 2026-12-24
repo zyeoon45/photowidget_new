@@ -2086,7 +2086,7 @@ function studioHTML() {
       .join(
         '',
       )}</div><p style="margin-top:12px"><strong>방문한 팬의 ${pc(x[1], x[0])}가 테마를 받고, 받은 팬의 ${pc(x[2], x[1])}가 팔로우했어요.</strong></p><p class="sm mut">${me ? '이 기기에서 한 행동만 세요.' : '예시 숫자에 이 기기에서 한 행동이 더해져요.'}</p></div>
- <div class="pan"><h3>작가 예상 수익</h3><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[30, 50, 70].map((v) => `<button data-sh="${v}" aria-pressed="${v === share}">${v}%</button>`).join('')}</div><p style="font-size:30px;font-weight:850">${Math.round((x[1] * 19 * share) / 100).toLocaleString('ko-KR')}원</p><p class="sm mut">받기 ${x[1].toLocaleString('ko-KR')}번 × 광고 1회 19원(가정) × 배분 ${share}%. 광고만으로는 크지 않아 구독이나 한정판 수익을 함께 나누는 조건이 필요해요.</p></div>
+ <div class="pan"><h3>작가 예상 수익</h3><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[30, 50, 70].map((v) => `<button data-sh="${v}" aria-pressed="${v === share}">${v}%</button>`).join('')}</div><p style="font-size:30px;font-weight:850">${Math.round((x[1] * 15 * share) / 100).toLocaleString('ko-KR')}원</p><p class="sm mut">받기 ${x[1].toLocaleString('ko-KR')}번 × 광고 1회 15원(가정) × 배분 ${share}%. 광고만으로는 크지 않아 구독이나 한정판 수익을 함께 나누는 조건이 필요해요.</p></div>
  <div class="pan"><h3>협업 과정</h3><ol class="flow">${STEPS.map(([n, p], i) => `<li class="${i < at_ ? 'ok' : i === at_ ? 'now' : ''}"><span class="ck">${CK}</span><div><strong>${n}${i === at_ ? ' (지금)' : ''}</strong><p>${p}</p></div></li>`).join('')}</ol></div><button class="btn" data-copy="maker-${b}">작가 링크 복사</button><p class="msg" id="cm" role="status"></p><button class="btn alt" data-go="post-${b === 4 && !me.ok ? 2 : b}" style="background:var(--app)">팬이 보는 흐름 따라가기</button>`
   );
 }
@@ -2295,14 +2295,14 @@ function tap(b, d) {
   } else return false;
   return true;
 }
-const CV = { n: 10000, e: 19000, a: 1.4, p: 70, b: 1 };
+const CV = { n: 10000, e: 15000, a: 6, p: 100, b: 1 };
 const calcHTML =
   top_('', 1) +
   `<h2 style="font-size:27px">광고 한 번으로 줄이면<br>수익은 어떻게 될까?</h2><p class="mut" style="margin:8px 0 20px">숫자는 모두 가정이에요. 실제 값으로 바꿔 보세요.</p>` +
   [
     ['n', '테마 구성을 본 사람 (한 달)', 1000, 200000, 1000],
     ['e', '광고 1,000회 수익', 3000, 40000, 500],
-    ['a', '지금 한 사람이 보는 평균 광고', 0.2, 5, 0.1],
+    ['a', '지금 한 사람이 보는 평균 광고', 0.5, 10, 0.5],
     ['p', '한 번에 받기를 끝내는 비율', 5, 100, 1],
   ]
     .map(
@@ -3074,12 +3074,12 @@ const setUI = (i, t) => {
     `<div class="os">${tag}<h3>설치 완료<button class="tr" data-h>완료</button></h3><div class="card2"><i></i><b>${esc(T[K].n)} 아이콘팩</b></div>${row(64)}</div>`,
   ][i];
 };
-const GR = ['겪은 불편', '찾은 근거', '제안한 기능', '수익으로 잇기'];
+const GR = ['문제', '가설', '해결', '확장', '수익과 최종 효과'];
 const SC = [
   {
     g: 0,
-    h: '테마 하나에<br>광고 여섯 번',
-    p: '배경화면, 위젯 3개, 아이콘까지 따로 받아야 했어요. 아이콘은 설치할 때 광고가 한 번 더 나왔어요.',
+    h: '테마 하나에 광고를<br>여섯 번 이상 봤습니다',
+    p: '배경화면, 위젯 3개, 아이콘을 따로 받아야 했습니다. 받는 것 자체를 망설이게 됐습니다.',
     x: () => cells(0, 6),
     async go(id) {
       base('theme-' + K);
@@ -3107,99 +3107,47 @@ const SC = [
     },
   },
   {
-    g: 1,
-    h: '저만 겪은<br>불편이 아니었어요',
-    p: '한국 앱스토어 리뷰 400개를 AI로 분류해 보니 76개가 광고를 불편해했어요. 광고 한 번에 테마를 모두 저장하게 해 달라는 리뷰도 있었어요.',
+    g: 0,
+    h: '저만 겪은 불편이<br>아니었습니다',
+    p: '리뷰 411개 중 80개가 광고 불만이었습니다. 모두 받을 때의 광고는 아니어서, 제가 겪은 문제로 가설을 세웠습니다.',
     async go(id) {
       base('home');
       layer(
-        `<div class="ev"><p class="demo">한국 앱스토어 리뷰 400개</p><p class="num"><b id="nn">0</b><span>개가 광고 불만</span></p><div class="grid">${'<i></i>'.repeat(400)}</div><div class="rq"><small>★★★★★ 2026년 1월</small><strong>광고 한 번 보면 테마가 전부 저장되게 해 주세요</strong></div><p class="src">2026.1.15~12.21 공개 리뷰를 AI로 분류했고, 리뷰 문장은 줄여 적었어요. 3점 이하 106개에서는 유료화 불만이 41개, 광고 불만이 27개였어요.</p></div>`,
+        `<div class="ev"><p class="demo">한국 앱스토어 리뷰 411개</p><p class="num"><b id="nn">0</b><span>개가 광고 불만</span></p><div class="grid">${'<i></i>'.repeat(411)}</div><div class="rq"><small>★★★★★ 2026년 1월</small><strong>광고 한 번 보면 테마가 전부 저장되게 해 주세요</strong></div><p class="src how">수집 방법: 한국 앱스토어 공개 리뷰 피드에서 2026년 1월 1일부터 12월 24일까지 올라온 리뷰 411개를 모아 AI로 주제를 분류했습니다. 리뷰 문장은 줄여 적었습니다.</p></div>`,
       );
       await nap(500, id);
       const d = $('layer').querySelectorAll('.grid i');
-      for (let i = 0; i < 76; i += 4) {
+      for (let i = 0; i < 80; i += 4) {
         for (let j = i; j < i + 4; j++) d[j].className = 'on';
         $('nn').textContent = i + 4;
         await nap(45, id);
       }
       await nap(500, id);
       $('layer').querySelector('.rq').classList.add('on');
-      await nap(2700, id);
+      await nap(5600, id);
     },
   },
   {
     g: 1,
-    h: '받은 뒤에도<br>설치에서 막혔어요',
-    p: '아이콘 프로필을 설치하다 막혔다는 리뷰가 3개 있었어요. 저도 설정 앱에서 같은 어려움을 겪었어요.',
+    h: '광고가 반복되면<br>받다가 떠날 수 있습니다',
+    p: '광고를 한 번으로 줄이면 끝까지 받고 다시 올 것이라고 가정했습니다.',
     async go(id) {
       base('home');
       layer(
-        `<div class="ev"><p class="demo">한국 앱스토어 리뷰 400개</p><p class="num"><b>3</b><span>개가 설치에서 막힘</span></p>${[
-          ['★★★ 2026년 11월', '열 번을 시도해도 설치가 안 돼서 광고만 열 번 봤어요'],
-          ['★★★★★ 2026년 11월', '‘프로필이 다운로드됨’이 보이지 않아요'],
-          ['★★★★★ 2026년 4월', '설정에서 한참 찾다가 나중에야 방법을 알았어요'],
-        ]
-          .map((a) => `<div class="rq"><small>${a[0]}</small><strong>${a[1]}</strong></div>`)
-          .join('')}<p class="src">리뷰 문장은 줄여 적었어요.</p></div>`,
+        `<div class="ev hyp"><p class="demo">제가 세운 가설</p><div class="rq"><small>문제 가설</small><strong>반복되는 광고 때문에 테마를 다 받기 전에 떠난다</strong></div><div class="rq hi"><small>검증 가설</small><strong>광고를 테마당 한 번으로 줄이면 끝까지 받고 다시 온다</strong><p>확인할 지표: 다운로드 완료율, 재방문율</p></div></div>`,
       );
-      await nap(500, id);
-      for (const e of $('layer').querySelectorAll('.rq')) {
-        e.classList.add('on');
-        await nap(620, id);
-      }
-      await nap(1900, id);
-    },
-  },
-  {
-    g: 1,
-    h: '친구 따라 오고,<br>시즌마다 바꿔요',
-    p: '친구와 권하고 권유받은 리뷰가 6개, 시즌에 맞춰 꾸민다는 리뷰가 1개 있었어요. 컴투스 직원 인터뷰에서도 2명이 계절마다 바꿨어요.',
-    async go(id) {
-      base('home');
-      const S = [
-        ['봄', 'tulip'],
-        ['여름', 'sea'],
-        ['가을', 'haze'],
-        ['겨울', 'heart'],
-      ];
-      layer(
-        `<div class="ev"><p class="demo">다시 올 이유를 찾은 단서</p><h3>친구 소개 리뷰 6개</h3><div class="ppl">${'<i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21a8.500 8.500 0 0 1 17 0Z"/></svg></i>'.repeat(6)}</div><h3>계절마다 바꾸는 화면</h3><div class="ths four">${S.map(([n, k]) => `<span><span class="tm" data-k="${k}"></span>${n}</span>`).join('')}</div><p class="src">시즌 리뷰 1개와 컴투스 직원 인터뷰 2명이에요. 수가 적어서 증거보다 단서로 봤어요. 화면 그림은 예시예요.</p></div>`.replaceAll(
-          '.500',
-          '.5',
-        ),
-      );
-      $('layer')
-        .querySelectorAll('.tm')
-        .forEach((e) => e.append(cv(W, H, 0.2, (c) => home(c, T[e.dataset.k]))));
+      const q = $('layer').querySelectorAll('.rq');
       await nap(400, id);
-      for (const e of $('layer').querySelectorAll('.ppl i')) {
-        e.className = 'on';
-        await nap(130, id);
-      }
-      await nap(300, id);
-      for (const e of $('layer').querySelectorAll('.tm')) {
-        e.classList.add('on');
-        await nap(330, id);
-      }
-      await nap(1500, id);
+      q[0].classList.add('on');
+      await nap(2200, id);
+      q[1].classList.add('on');
+      await nap(3700, id);
     },
   },
   {
     g: 2,
-    h: '테마 하나에<br>광고도 한 번',
-    p: '광고는 그대로 두고, 광고가 나오는 단위를 구성품에서 테마로 바꿨어요.',
-    async go(id) {
-      base('theme-' + K);
-      await nap(1500, id);
-      await glide($('main'), 330, id);
-      await nap(300, id);
-    },
-  },
-  {
-    g: 2,
-    s: '근거: 광고 불만 리뷰 76개',
-    h: '이제<br>한 번이면 돼요',
-    p: '필요한 구성품을 고르고 광고 한 번으로 전부 받아요. 다시 받을 때는 광고가 없어요.',
+    h: '그래서 광고를<br>한 번으로 줄였습니다',
+    p: '광고를 없애지 않고, 나오는 단위를 구성품에서 테마로 바꿨습니다.',
     x: () => cells(6, 6) + cells(0, 1, 1),
     async go(id) {
       base('theme-' + K);
@@ -3209,29 +3157,51 @@ const SC = [
       hand().classList.remove('on');
       $('say').querySelector('.xx').innerHTML = cells(6, 6) + cells(1, 1, 1);
       while (!$('modal').querySelector('.sheet')) await nap(80, id);
-      await nap(1300, id);
-      await press('[data-s=img]', id, { rest: 1100 });
+      await nap(2500, id);
+      await press('[data-s=img]', id, { rest: 2200 });
     },
   },
   {
     g: 2,
-    s: '근거: 설치에서 막힌 리뷰 3개',
-    h: '설정 앱에서도<br>안내가 따라와요',
-    p: '지금은 설정으로 넘어가는 순간 안내가 사라져요. 20초 영상을 작은 창으로 띄우면 보면서 설치할 수 있어요.',
+    h: '하지만 적용하지 못하면<br>또 떠날 수 있습니다',
+    p: '사용법이나 설치가 어렵다는 리뷰도 41개였습니다.',
+    async go(id) {
+      base('home');
+      layer(
+        `<div class="ev"><p class="demo">한국 앱스토어 리뷰 411개</p><p class="num"><b>41</b><span>개가 사용법, 설치 어려움</span></p>${[
+          ['★★★ 2026년 11월', '열 번을 시도해도 설치가 안 돼서 광고만 열 번 봤어요'],
+          ['★★★★★ 2026년 11월', '‘프로필이 다운로드됨’이 보이지 않아요'],
+          ['★★★★★ 2026년 4월', '설정에서 한참 찾다가 나중에야 방법을 알았어요'],
+        ]
+          .map((a) => `<div class="rq"><small>${a[0]}</small><strong>${a[1]}</strong></div>`)
+          .join('')}<p class="src">리뷰 문장은 줄여 적었습니다.</p></div>`,
+      );
+      await nap(400, id);
+      for (const e of $('layer').querySelectorAll('.rq')) {
+        e.classList.add('on');
+        await nap(500, id);
+      }
+      await nap(3100, id);
+    },
+  },
+  {
+    g: 2,
+    h: '그래서 설치까지<br>안내합니다',
+    p: '한 번에 받기와 이어지는 UX 개선입니다. 20초 영상을 보면서 설치합니다.',
     b: ['영상을 작은 창으로 띄우기', '설정 앱에서 보면서 누르기', '아이콘 12개 한 번에 추가'],
     async go(id) {
       base('theme-' + K, { log: have(), done: { [K]: ['img'] } });
       $('main').scrollTop = 330;
       sheet(K, 'icons');
       beat(0);
-      await nap(900, id);
-      await press('[data-pip]', id, { rest: 900 });
+      await nap(600, id);
+      await press('[data-pip]', id, { rest: 650 });
       await press('.now [data-s=icons]', id, { act: false, rest: 100 });
       beat(1);
       for (let i = 0; i < 6; i++) {
         layer(setUI(i));
         pipShow(i);
-        await nap(i ? 220 : 460, id);
+        await nap(i ? 130 : 400, id);
         await press('#layer [data-h]', id, { act: false, rest: 130 });
       }
       beat(2);
@@ -3239,137 +3209,128 @@ const SC = [
       hand().className = '';
       layer('<div class="hm"></div>');
       $('layer').firstChild.append(cv(W, H, 0.62, (c) => home(c, T[K])));
-      await nap(1700, id);
+      await nap(1400, id);
     },
   },
   {
     g: 3,
-    h: '광고가 줄면<br>수익도 줄어요',
-    p: '줄어든 만큼은 두 곳에서 채워요. 창작자가 새로운 사람을 데려오고, 계절 알림과 연말결산이 다시 오게 해요.',
-    b: ['테마마다 보는 광고는 줄이고', '새로 오는 사람은 늘리고', '다시 오는 횟수도 늘려요'],
+    h: '이제 다시 올 이유가<br>필요합니다',
+    p: '불편을 줄이면 떠날 이유가 줄어듭니다. 다시 오려면 받고 싶은 다음 테마가 있어야 합니다.',
     async go(id) {
       base('home');
-      const row = (t, a, g) =>
-        `<div class="mx"><strong>${t}</strong><div><i></i></div><small>${a}</small>${g ? `<em>${g}</em>` : ''}</div>`;
       layer(
-        `<div class="ev"><p class="demo">광고 수익을 만드는 세 가지</p>${row('테마 하나에 보는 광고', '6번에서 1번으로')}<b class="x">×</b>${row('새로 오는 사람', '창작자의 팬이 링크로 들어와요', '창작자 연결')}<b class="x">×</b>${row('다시 오는 횟수', '계절마다, 연말마다 돌아와요', '계절 알림 · 연말결산')}<p class="src">막대 길이는 방향을 보여주는 예시예요. 얼마나 늘어나는지는 실제 앱에서 확인해야 해요.</p></div>`,
+        `<div class="ev brg"><div class="rq"><small>지금까지</small><strong>떠나지 않게</strong><p>광고 한 번으로 받기, 설치 안내</p></div><b class="dnr">↓</b><div class="rq hi"><small>이제부터</small><strong>다시 오게</strong><p>창작자의 새 테마, 맞춤 연말결산</p></div></div>`,
       );
-      const m = $('layer').querySelectorAll('.mx');
-      m[0].classList.add('dnn');
-      beat(0);
-      await nap(900, id);
-      m[0].classList.add('go');
-      await nap(1100, id);
-      for (const i of [1, 2]) {
-        beat(i);
-        m[i].classList.add('go');
-        await nap(1350, id);
-      }
-      await nap(700, id);
+      const q = $('layer').querySelectorAll('.rq');
+      await nap(300, id);
+      q[0].classList.add('on');
+      await nap(1300, id);
+      $('layer').querySelector('.dnr').classList.add('on');
+      q[1].classList.add('on');
+      await nap(3900, id);
     },
   },
   {
     g: 3,
-    s: '새로 오는 사람 늘리기 (가설)',
-    h: '막 시작한 창작자의<br>첫 배포 공간',
-    p: '창작자는 전용 페이지에서 팬을 모으고, 팬은 링크를 눌러 테마를 바로 받아요.',
-    b: ['창작자의 게시물', '전용 페이지로 이동', '팔로우하고 전부 받기'],
+    h: '새 테마는<br>마이크로 인플루언서에게<br>먼저 제안하겠습니다',
+    p: '블로그와 인스타그램에서 테마와 배경화면을 나누는 분들이 첫 번째 대상입니다. 팔로우로 팬과 이어지면 테마도 좋아질지 확인하겠습니다.',
+    b: ['창작자의 링크로 들어오기', '창작자 팔로우', '광고 한 번으로 전부 받기'],
     async go(id) {
+      base('home');
+      layer(
+        `<div class="ev hyp"><p class="demo">첫 번째 제안 대상</p><div class="rq hi"><small>마이크로 인플루언서</small><strong>블로그와 인스타그램에서 테마와 배경화면을 나누는 분들</strong><p>이미 꾸미기를 좋아하는 팬과 소통하고 있습니다</p></div><p class="src how">아직 연락하지 않은 계획입니다. 다음 화면의 창작자는 예시입니다.</p></div>`,
+      );
+      await nap(300, id);
+      $('layer').querySelector('.rq').classList.add('on');
+      await nap(3500, id);
       base('post-2');
       beat(0);
-      await nap(1200, id);
+      await nap(800, id);
       await press('[data-via]', id, { rest: 200 });
       beat(1);
-      await nap(1200, id);
+      await nap(700, id);
+      await press('.maker [data-fol]', id, { rest: 700 });
       beat(2);
-      await press('.maker [data-fol]', id, { rest: 900 });
       await press('#cta .btn', id, { act: false, rest: 900 });
     },
   },
   {
     g: 3,
-    s: '다시 오는 횟수 늘리기',
-    h: '계절이 바뀌면<br>다시 만나요',
-    p: '계절에 맞춰 테마를 바꾸는 사용자가 있어요. 그때를 알리고, 연말결산에서는 안 써 본 분위기까지 권해요.',
-    b: ['계절 알림 받기', '연말결산 돌아보기', '안 써 본 분위기 만나기'],
+    h: '연말결산은 취향에 맞는<br>테마를 찾아줍니다',
+    p: '1년 동안 받은 테마로 취향을 보여주고, 다음 테마를 추천합니다. 결산 카드는 친구와 나눕니다.',
+    b: ['1년의 취향 돌아보기', '취향에 맞는 테마 추천', '결산 카드를 친구와 나누기'],
     async go(id) {
-      base('theme-' + K, { log: have(), done: { [K]: ['img', 'icons', 'wall', 'widget'] } });
-      sheet(K);
+      base('recap', { log: have() });
       beat(0);
       await nap(700, id);
-      await press('#sea', id, { rest: 800 });
-      base('recap', { log: have() });
-      beat(1);
-      await nap(700, id);
       for (let i = 0; i < 4; i++) {
-        if (i === 3) beat(2);
-        await press('#nx', id, { rest: i === 3 ? 600 : 380 });
+        if (i === 3) beat(1);
+        await press('#nx', id, { rest: i === 3 ? 1700 : i === 2 ? 600 : 300 });
       }
-      await press('#st .pg:last-child [data-go^="theme-"]:not([data-go="theme-mine"]).alt', id, {
-        rest: 1100,
-      });
-    },
-  },
-  {
-    g: 3,
-    s: '광고 수익 되찾기',
-    h: '두 번째 테마부터<br>수익이 돌아와요',
-    p: '하나만 받고 떠나면 광고 수익은 절반이에요. 두 개를 받으면 지금과 같아지고, 세 개부터 더 많아져요.',
-    async go(id) {
-      base('home');
-      const th = [K, 'cat', 'haze'],
-        V = [133, 266, 399],
-        box = (i) =>
-          `<div class="rv"><p class="demo">가정으로 계산한 예시</p><h3>한 사람이 받은 테마</h3><div class="ths">${th.map((k, j) => `<span class="tm ${j <= i ? 'on' : ''}" data-k="${k}"></span>`).join('')}</div><div class="bar2"><span>지금</span><div><i style="width:66.6%"></i></div><b>266,000원</b></div><div class="bar2 nw"><span>한 번에</span><div><i style="width:${(V[i] / 399) * 100}%"></i></div><b>${V[i]},000원</b></div><button class="btn" data-h>다른 테마 하나 더 받기</button><p class="sm mut">1만 명, 광고 1회 19원, 지금은 한 사람이 광고를 평균 1.4번 본다고 가정했어요. 한 번에 받기는 70%가 끝까지 받고, 테마마다 광고를 1번 보는 경우예요.</p></div>`;
-      layer(box(0));
-      $('layer')
-        .querySelectorAll('.tm')
-        .forEach((e) => e.append(cv(W, H, 0.2, (c) => home(c, T[e.dataset.k]))));
-      const set = (i) => {
-        $('layer')
-          .querySelectorAll('.tm')
-          .forEach((e, j) => e.classList.toggle('on', j <= i));
-        const n = $('layer').querySelector('.nw');
-        n.querySelector('i').style.width = (V[i] / 399) * 100 + '%';
-        n.querySelector('b').textContent = V[i] + ',000원';
-      };
-      await nap(1400, id);
-      await press('#layer .btn', id, { act: false, rest: 0 });
-      set(1);
-      await nap(1200, id);
-      await press('#layer .btn', id, { act: false, rest: 0 });
-      set(2);
-      hand().className = '';
-      await nap(1400, id);
-    },
-  },
-  {
-    g: 3,
-    s: '다음 수익모델 (제안)',
-    h: '광고 다음의<br>수익도 열려요',
-    p: '사람이 모이고 다시 오면 유료 창작자 테마와 시즌 한정 테마를 팔 수 있어요. 지금 무료인 기능은 그대로 둬요.',
-    b: ['무료 테마는 지금처럼 광고로', '창작자 연결은 유료 테마로', '계절과 연말은 시즌 한정 테마로'],
-    async go(id) {
-      base('home');
-      const C = [
-        ['지금도, 앞으로도 광고', '무료 테마', '광고 1번 보고 전부 받기', K],
-        ['창작자 연결 →', '유료 창작자 테마', '판매 금액을 창작자와 나누기', 'cat'],
-        ['계절 알림 · 연말결산 →', '시즌 한정 테마', '원할 때 하나씩 사기', 'heart'],
-      ];
+      beat(2);
+      hand().classList.remove('on');
       layer(
-        `<div class="ev"><p class="demo">다음 단계로 제안하는 수익 구조</p>${C.map((c) => `<div class="rq nx"><span class="tm on" data-k="${c[3]}"></span><div><small>${c[0]}</small><strong>${c[1]}</strong><p>${c[2]}</p></div></div>`).join('')}<p class="src">결제는 프로토타입에 넣지 않은 제안이에요. 3점 이하 리뷰에서 유료화 불만이 41개로 가장 많아, 이미 무료인 기능은 유료로 바꾸지 않아요.</p></div>`,
+        `<div class="ev shr fr"><p class="demo">친구가 받은 화면 (제안 예시)</p><div class="bub"><div class="cd"></div><strong>나는 ${esc(I.type[0])}!<br>너의 폰꾸 유형은?</strong></div><button class="btn" data-h>나도 해 보기</button></div>`,
       );
       $('layer')
-        .querySelectorAll('.tm')
-        .forEach((e) => e.append(cv(W, H, 0.2, (c) => home(c, T[e.dataset.k]))));
-      await nap(400, id);
-      const q = $('layer').querySelectorAll('.nx');
-      for (let i = 0; i < 3; i++) {
-        beat(i);
-        q[i].classList.add('on');
-        await nap(1050, id);
+        .querySelector('.cd')
+        .append(cv(1080, 1350, 0.6, recap));
+      await nap(2500, id);
+    },
+  },
+  {
+    g: 4,
+    h: '광고 수익은 줄 수 있지만,<br>확장안으로 채울 수 있습니다',
+    p: '최대 83% 줄 수 있습니다. 확장안을 더하면 지금의 71%까지 채워진다고 가정했습니다.',
+    async go(id) {
+      base('home');
+      const D = [
+        ['광고 한 번으로 줄인 뒤', 150000, '#22252b'],
+        ['새 이용자의 광고', 30000, '#ffc94a'],
+        ['추천 테마의 광고', 180000, '#f7a08a'],
+        ['추천 테마 구매', 184800, '#ee6f68'],
+        ['창작자 테마 구매', 92400, '#c9474f'],
+      ];
+      layer(
+        `<div class="ev wt"><p class="demo">가정으로 계산한 예시, 1만 명 기준</p><p class="tot"><b id="wn">900,000</b><span>원</span></p><p class="now6" id="wl">지금 광고 수익</p><div class="stk">${D.map((d, i) => `<i data-w="${d[1] / 9000}" style="background:${d[2]}${i ? '' : ';width:100%'}"></i>`).join('')}</div><ul>${D.map((d, i) => `<li><i style="background:${d[2]}"></i><span>${d[0]}</span><b>${i ? '+' : ''}${d[1].toLocaleString('ko-KR')}</b></li>`).join('')}</ul><p class="src how">1만 명이 모두 끝까지 받는다고 가정한 예시입니다. 광고 1회 15원(DARO 벤치마크 2026), 새 이용자 20% 증가, 테마 1개 추가, 구매율 1%, 창작자 배분 절반으로 계산했습니다. 결제는 프로토타입에 없는 제안입니다.</p></div>`,
+      );
+      const bars = $('layer').querySelectorAll('.stk i'),
+        li = $('layer').querySelectorAll('li');
+      let sum = 0;
+      await nap(1300, id);
+      for (let i = 0; i < 5; i++) {
+        sum += D[i][1];
+        bars[i].style.width = bars[i].dataset.w + '%';
+        li[i].classList.add('on');
+        $('wn').textContent = sum.toLocaleString('ko-KR');
+        $('wl').textContent = i ? `지금의 ${Math.round(sum / 9000)}%` : '최대 83% 감소';
+        await nap(i ? 650 : 1500, id);
       }
-      await nap(2300, id);
+      $('wl').classList.add('on');
+      await nap(3500, id);
+    },
+  },
+  {
+    g: 4,
+    h: '광고는 줄이고,<br>계속 쓰는 앱을 만들겠습니다',
+    p: '테마, 팔로우, 결산 기록이 쌓일수록 계속 쓰게 될 것입니다. 끝까지 받는지, 다시 오는지부터 확인하겠습니다.',
+    async go(id) {
+      base('home');
+      const D = [
+        ['한 번에 받기', '테마 하나에 광고 한 번'],
+        ['남기', '설치까지 마치고 떠나지 않음'],
+        ['쌓이기', '받은 테마, 팔로우, 결산 기록'],
+        ['계속 쓰기', '다시 찾아와 다음 테마를 받음'],
+      ];
+      layer(
+        `<div class="ev fin"><p class="demo">기대하는 최종 효과</p>${D.map((d, i) => `<div class="rq${i === 3 ? ' hi' : ''}"><strong>${d[0]}</strong><p>${d[1]}</p></div>`).join('')}</div>`,
+      );
+      await nap(300, id);
+      for (const e of $('layer').querySelectorAll('.rq')) {
+        e.classList.add('on');
+        await nap(600, id);
+      }
+      await nap(3800, id);
     },
   },
 ];
